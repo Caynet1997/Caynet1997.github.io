@@ -2,7 +2,7 @@
 
 [游戏开发日志](https://caynet1997.github.io/) · [作品画廊](https://caynet1997.github.io/gallery.html) · [代码仓库](https://caynet1997.github.io/repositories.html) · [RSS](https://caynet1997.github.io/feed.xml)
 
-这里记录用 Flax Engine、C# 和 HLSL 制作交互水面、平面反射和样条工具的过程。
+这里记录 Godot 游戏原型和 Flax Engine 开发实验，包括模块化造舰、交互水面、平面反射和样条工具。
 
 ## 写一篇日志
 
@@ -11,6 +11,19 @@
 3. 正文段落之间空一行。生成器支持二级标题、粗体、行内代码和单独成段的图片引用，例如 `![loop]`。图片标题和替代文字来自图库。
 4. 在仓库根目录运行 `node _src/build.mjs`，使用 Node.js 20 或以上版本即可，无需安装依赖。打开 `index.html` 检查效果。
 5. 将源文件、资源和生成的 HTML、XML 一起提交到 `main`。GitHub Pages 使用仓库已有的工作流发布生成好的页面。删除或改名文章时，请一并清理旧的 `posts/*.html` 文件。
+
+## 只发布笔记，保留项目源码
+
+参考 [Godot 造舰工坊笔记](_src/posts/godot-shipyard.md)。文章头部的 `project` 填写允许公开的项目名，省略 `source`，不用在仓库清单中注册项目。封面可选，`image` 填写 `assets/images/` 下的 WebP 文件名（不含扩展名），`alt` 描述画面。没有封面时列表沿用博客插画。设置 `thumbnail: closeup` 可以在列表缩略图里放大画面中央，正文仍显示完整截图。
+
+正文可以单独放一张实机图，也可以把多行图片紧挨着写成可切换的对照组。如下例，方括号里是按钮名称，引号里是图注。可选的 `#spot=54.61,37.73` 在预览图上用圆圈标记位置，横纵坐标分别是距左边、上边的百分比。
+
+```markdown
+![拆除前](../../assets/images/shipyard-intact.webp#spot=54.61,37.73 "上翼支撑梁的位置。")
+![拆梁后](../../assets/images/shipyard-open.webp "闭环打开，甲板消失。")
+```
+
+独立笔记和配图不会自动加入仓库页或画廊。文章、搜索索引、RSS、提交的 Markdown 和图片都公开可见。只提交审核过的内容，把本地草稿和运行日志留在 `_work/`。
 
 ## 修改图片和仓库
 

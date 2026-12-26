@@ -13,7 +13,7 @@ const allRepos = github + '?tab=repositories'
 const githubLink = (href, body, cls = '') => `<a class="${cls}" href="${href}" target="_blank" rel="noopener noreferrer">${body}</a>`
 const postPath = p => 'posts/' + p.slug + '.html'
 const photoPath = i => 'gallery.html#' + i.id
-const categories = {'图形渲染':'mint','工具开发':'violet','程序化建模':'amber'}
+const categories = {'图形渲染':'mint','工具开发':'violet','程序化建模':'amber','Godot':'sky'}
 const posts = readdirSync('_src/posts').filter(file => file.endsWith('.md')).map(file => {
   const [metadata, ...blocks] = readFileSync('_src/posts/' + file, 'utf8').trim().split(/\r?\n\s*\r?\n/)
   const post = {slug:file.slice(0,-3), blocks}
@@ -21,18 +21,30 @@ const posts = readdirSync('_src/posts').filter(file => file.endsWith('.md')).map
     const split = line.indexOf(':')
     post[line.slice(0, split)] = line.slice(split+1).trim()
   }
-  if (!/^[a-z0-9-]+$/.test(post.slug) || !post.title || !post.summary || !post.category || !imgById(post.image) ||
+  if (!/^[a-z0-9-]+$/.test(post.slug) || !post.title || !post.summary || !post.category ||
       !/^\d{4}-\d\d-\d\d$/.test(post.date) || !blocks.length) throw Error('Check post: '+file)
-  post.repo = repoById(imgById(post.image).repo)
-  post.mins = Math.max(1, Math.ceil(blocks.join('').length / 360))
+  // A stand-alone note is public writing without a link to the project source.
+  if (post.project) {
+    if (post.source) throw Error('Remove source from stand-alone note: '+file)
+    if (post.image && (!/^[a-z0-9-]+$/.test(post.image) || !existsSync(asset(post.image)))) {
+      throw Error('Check the note image: '+file)
+    }
+    post.hero = post.image ? {id:post.image, title:esc(post.project), alt:esc(post.alt || post.title)} : null
+    post.image ||= cover.id
+  } else {
+    post.hero = imgById(post.image)
+    post.repo = repoById(post.hero?.repo)
+    if (!post.repo) throw Error('Set project or choose a gallery image with a repository: '+file)
+  }
+  post.mins = Math.max(1, Math.ceil(blocks.join('').replace(/\(\.\.\/\.\.\/assets\/images\/[^ ]+ /g,'').length / 360))
   return post
 }).sort((a,b)=> b.date.localeCompare(a.date) || images.findIndex(i=>i.id===a.image) - images.findIndex(i=>i.id===b.image))
 
 for (const img of [cover,...images]) if (!existsSync(asset(img.id))) throw Error('Missing image '+ img.id)
 const menu = {'index.html':'首页','blog.html':'开发日志','gallery.html':'画廊','repositories.html':'仓库','about.html':'关于我'}
 const searchIndex = [
-  ...posts.map(p=>['日志',p.title,postPath(p),[p.category,p.repo.title,p.summary,...p.blocks].join(' ')]),
-  ...repositories.map(r=>['仓库',r.title,url(r),[r.id,...r.topics,r.description,'C#'].join(' ')]),
+  ...posts.map(p=>['日志',p.title,postPath(p),[p.category,p.project || p.repo.title,p.summary,...p.blocks.filter(b=>!b.startsWith('!['))].join(' ')]),
+  ...repositories.map(r=>['仓库',r.title,url(r),[r.id,...r.topics,r.description,r.language || 'C#'].join(' ')]),
   ...images.map(i=>['图片',i.title,photoPath(i),i.alt+' '+repoById(i.repo).title])
 ]
 
@@ -116,7 +128,7 @@ function meta(p) {
 function logEntry(p,index) {
   return `<article class="post-item" data-category="${esc(p.category)}">
     <a href="${postPath(p)}">
-      <div class="thumb"><img src="${asset(p.image)}" alt="${imgById(p.image).alt}" ${index?'loading="lazy"':''}></div>
+      <div class="thumb${p.thumbnail==='closeup'?' closeup':''}"><img src="${asset(p.image)}" alt="${(p.hero || cover).alt}" ${index?'loading="lazy"':''}></div>
       <div class="summary">${meta(p)}<h3>${esc(p.title)}</h3><p>${esc(p.summary)}</p></div>
     </a>
   </article>`
@@ -125,7 +137,7 @@ function repoCard(r) {
   return githubLink(url(r),`
     <div class="repo-heading">${sprite(r.icon)}<h3>${r.title}</h3>${icon('outside')}</div>
     <p>${r.description}</p>
-    <div class="repo-meta"><span class="lang">C#</span>
+    <div class="repo-meta"><span class="lang">${esc(r.language || 'C#')}</span>
       <span aria-label="星标">${icon('star')}<span data-stat="stargazers_count">${r.stars}</span></span>
       <span aria-label="派生">${icon('fork')}<span data-stat="forks_count">${r.forks}</span></span>
     </div>`,'repo-card')
@@ -208,12 +220,32 @@ page('about.html',`<article class="wrap inside article">
   <div class="actions">${githubLink(github,icon('github')+' @Caynet1997','btn primary')}<a class="btn" href="feed.xml">${icon('rss')}订阅 RSS</a></div>
 </article>`,{title:'关于我'})
 
+// Consecutive Markdown screenshots share one set of controls. They belong
+// to the article, so the viewer never infers a GitHub link for them.
+function renderScreenshots(block) {
+  const shots = block.split(/\r?\n/).map(line => {
+    const match = line.match(/^!\[([^\]]+)\]\(\.\.\/\.\.\/assets\/images\/([a-z0-9-]+)\.webp(?:#spot=([\d.]+),([\d.]+))? "([^"]+)"\)$/)
+    if (!match || !existsSync(asset(match[2]))) throw Error('Check screenshot: '+line)
+    const [,label,id,x,y,caption] = match
+    if (x && ![x,y].every(v => +v >= 0 && +v <= 100)) throw Error('Check marker: '+line)
+    const marker = x ? `<span class="spot" aria-hidden="true" style="left:${+x}%;top:${+y}%"></span>` : ''
+    const img = {id,title:esc(label),alt:esc(caption)}
+    const frame = `<img src="../${asset(id)}" alt="${img.alt}">${marker}`
+    return {label:img.title, html:`<figure>${viewerLink(img,'../',frame,'shot-frame')}<figcaption>${img.alt}</figcaption></figure>`}
+  })
+  if (shots.length === 1) return shots[0].html
+  const buttons = shots.map(s=>`<button type="button">${s.label}</button>`).join('')
+  return `<div class="shots"><div class="shot-controls" role="group" aria-label="切换实机截图" hidden>${buttons}</div>
+    <div aria-live="polite">${shots.map(s=>s.html).join('')}</div></div>`
+}
+
 function renderBlock(block) {
   const match = block.match(/^!\[([a-z0-9-]+)\]$/)
   if (match) {
     const img = imgById(match[1])
     return `<figure>${viewerLink(img,'../',`<img src="../${asset(img.id)}" alt="${img.alt}">`,'')}<figcaption>${img.title}</figcaption></figure>`
   }
+  if (block.startsWith('![')) return renderScreenshots(block)
   const heading = block.startsWith('## ')
   const tag = heading ? 'h2' : 'p'
   const html = esc(heading ? block.slice(3) : block).replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>')
@@ -221,16 +253,16 @@ function renderBlock(block) {
 }
 mkdirSync('posts',{recursive:true})
 for (const p of posts) {
-  const img = imgById(p.image)
-  const source = url(p.repo) + (p.source ? '/blob/main/' + p.source : '')
+  const img = p.hero
+  const source = p.repo && url(p.repo) + (p.source ? '/blob/'+(p.repo.branch || 'main')+'/' + p.source : '')
   page(postPath(p),`<article class="wrap inside article">
     <a href="../blog.html" class="more">${icon('left')}开发日志</a>
     <h1>${esc(p.title)}</h1>${meta(p)}
-    ${viewerLink(img,'../',`<img src="../${asset(p.image)}" alt="${img.alt}">`,'lead')}
+    ${img ? viewerLink(img,'../',`<img src="../${asset(p.image)}" alt="${img.alt}">`,'lead') : ''}
     <div class="prose">${p.blocks.map(renderBlock).join('\n')}</div>
     <nav class="post-end" aria-label="相关链接">
-    ${githubLink(source,icon('github')+p.repo.title+' · 项目源码 '+icon('outside'))}
-    <a href="../${photoPath(img)}">${icon('photo')}在画廊中查看</a>
+    ${p.repo ? githubLink(source,icon('github')+p.repo.title+' · 项目源码 '+icon('outside')) : '<strong>'+esc(p.project)+'</strong>'}
+    ${p.repo ? `<a href="../${photoPath(img)}">${icon('photo')}在画廊中查看</a>` : '<a href="../blog.html">'+icon('book')+'全部日志</a>'}
     </nav>
   </article>`, {title:p.title,summary:p.summary,image:p.image,current:'blog.html'})
 }

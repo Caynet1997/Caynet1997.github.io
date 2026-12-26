@@ -96,14 +96,29 @@ function filter(value) {
 }
 for (const button of filterButtons) button.onclick = () => filter(button.dataset.filter)
 
+// Keep all frames readable without JavaScript and in the full-size viewer.
+for (const series of all('.shots')) {
+  const controls = series.querySelector('.shot-controls')
+  const buttons = [...controls.querySelectorAll('button')]
+  const figures = [...series.querySelectorAll('figure')]
+  function selectShot(index) {
+    figures.forEach((figure,i) => { figure.hidden = i !== index })
+    buttons.forEach((button,i) => button.setAttribute('aria-pressed',String(i === index)))
+  }
+  buttons.forEach((button,i) => { button.onclick = () => selectShot(i) })
+  selectShot(0)
+  controls.hidden = false
+}
+
 const viewer = find('#viewer')
 const links = all('[data-view]')
 const galleryPage = !!find('.inside .photos')
+const activePhotos = () => links.filter(link => !link.closest('[data-category][hidden]'))
 const largeImage = viewer.querySelector('img')
 let currentPhoto
 function view(link) {
   currentPhoto = link
-  const active = links.filter(l => !l.closest('[hidden]'))
+  const active = activePhotos()
   const total = active.length
   largeImage.alt = link.dataset.alt
   largeImage.src = link.href
@@ -111,7 +126,8 @@ function view(link) {
   find('.view-meta span').textContent = total === 1 ? '' : (active.indexOf(link)+1) + ' / ' + total
   const repo = find('.view-meta a')
   repo.hidden = !link.dataset.repo
-  repo.href = link.dataset.repo
+  if (repo.hidden) repo.removeAttribute('href')
+  else repo.href = link.dataset.repo
   for (const button of all('[data-step]')) button.hidden = total < 2
   if (!viewer.open) viewer.showModal()
   if (galleryPage && location.hash !== '#' + link.dataset.view) {
@@ -119,7 +135,7 @@ function view(link) {
   }
 }
 function changePhoto(step) {
-  const active = links.filter(l => !l.closest('[hidden]'))
+  const active = activePhotos()
   view(active[(active.indexOf(currentPhoto)+step+active.length)%active.length])
 }
 for (const link of links) {
