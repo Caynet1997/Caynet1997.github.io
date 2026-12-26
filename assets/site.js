@@ -17,6 +17,7 @@ themeButton.onclick = () => {
 }
 
 const pickerButton = find('#choose-skin')
+const disclosure = find('details.picker')
 const picker = find('#skins')
 const options = all('[data-look]')
 function markSelection() {
@@ -30,18 +31,36 @@ function markSelection() {
   }
   setThemeLabel()
 }
-function showPicker(open) {
-  picker.hidden = !open
-  pickerButton.setAttribute('aria-expanded',String(open))
-  if (open) picker.querySelector('[aria-pressed=true]').focus({preventScroll:true})
+function isPickerOpen() {
+  return disclosure ? disclosure.open : !picker.hidden
 }
-function closePicker() {
-  showPicker(false)
-  pickerButton.focus({preventScroll:true})
+function closePicker(restoreFocus = true) {
+  if (disclosure) disclosure.open = false
+  else {
+    picker.hidden = true
+    pickerButton.setAttribute('aria-expanded','false')
+  }
+  if (restoreFocus) pickerButton.focus({preventScroll:true})
 }
 markSelection()
-pickerButton.onclick = () => showPicker(picker.hidden)
-for (const button of options) button.onclick = () => {
+function focusSelection() {
+  if (isPickerOpen() && !picker.contains(document.activeElement)) {
+    picker.querySelector('[aria-pressed=true]').focus({preventScroll:true})
+  }
+}
+if (disclosure) {
+  disclosure.addEventListener('toggle',focusSelection)
+} else {
+  // Older cached HTML has a plain button and a hidden panel.
+  pickerButton.onclick = () => {
+    if (isPickerOpen()) return closePicker()
+    picker.hidden = false
+    pickerButton.setAttribute('aria-expanded','true')
+    focusSelection()
+  }
+}
+for (const button of options) button.onclick = e => {
+  e.preventDefault()
   const id = button.dataset.look
   appearance.select(id)
   appearance.save('skin',id)
@@ -55,17 +74,17 @@ for (const button of options) button.onclick = () => {
   window.dispatchEvent(new Event('devlog:scene'))
 }
 find('.picker').addEventListener('keydown', e => {
-  if (picker.hidden) return
+  if (!isPickerOpen()) return
   if (e.key === 'Escape') return closePicker()
   const step = {ArrowLeft:-1,ArrowRight:1,ArrowUp:-2,ArrowDown:2}[e.key]
   if (!step) return
   e.preventDefault()
-  const index = options.indexOf(document.activeElement)
+  const index = options.indexOf(picker.contains(e.target) ? e.target : picker.querySelector('[aria-pressed=true]'))
   options[(index+step+options.length)%options.length].focus()
 })
 for (const event of ['focusin','click']) {
   document.addEventListener(event, e => {
-    if (!picker.hidden && !e.target.closest('.picker')) showPicker(false)
+    if (isPickerOpen() && !e.target.closest('.picker')) closePicker(false)
   })
 }
 

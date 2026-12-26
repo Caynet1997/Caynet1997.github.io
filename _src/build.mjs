@@ -1,5 +1,6 @@
 // Run from the repository root with Node.js 20+. No package installation.
 import { readFileSync, readdirSync, mkdirSync, writeFileSync, existsSync } from 'node:fs'
+import { createHash } from 'node:crypto'
 import { site, github, name, intro, repositories, images, cover } from './content.mjs'
 import { icon, sprite, lettering } from './art.mjs'
 
@@ -62,14 +63,23 @@ const searchIndex = [
 ]
 
 const skins = {pixel:'像素黄昏', orbit:'星环远航', ink:'水墨群山', neon:'霓虹公路'}
-const picker = `<div class="picker">
-  <button type="button" id="choose-skin" aria-controls="skins" aria-expanded="false">${icon('palette')}<span>主题</span></button>
-  <div id="skins" role="group" aria-label="选择主题" hidden>
-    ${Object.entries(skins).map(([id,title])=>`<button type="button" data-look="${id}" aria-pressed="false">
+// Native disclosure and GET submission also work while the deferred scripts load.
+const picker = `<details class="picker">
+  <summary id="choose-skin" aria-controls="skins">${icon('palette')}<span>主题</span></summary>
+  <form id="skins" method="get" aria-label="选择主题">
+    ${Object.entries(skins).map(([id,title])=>`<button type="submit" name="skin" value="${id}" data-look="${id}">
       <span class="sample" aria-hidden="true"></span><span>${title}${icon('check')}</span>
     </button>`).join('\n')}
-  </div>
-</div>`
+  </form>
+</details>`
+
+// A new HTML build must not pick up a cached script from an earlier UI.
+const versioned = file => {
+  const content = readFileSync('assets/'+file,'utf8').replaceAll('\r\n','\n')
+  const version = createHash('sha256').update(content).digest('hex').slice(0,12)
+  return 'assets/'+file+'?v='+version
+}
+const [siteCSS, skinsCSS, siteJS, scenesJS] = ['site.css','skins.css','site.js','scenes.js'].map(versioned)
 
 const pages = []
 function page(file, content, {title='', summary=intro, image='cover', current=file} = {}) {
@@ -114,10 +124,10 @@ const appearance = (() => {
   return {select,save,modeKey,reduce}
 })()
 </script>
-<link rel="stylesheet" href="${base}assets/site.css">
-<link rel="stylesheet" href="${base}assets/skins.css">
-<script defer src="${base}assets/site.js"></script>
-${file === 'index.html' ? '<script defer src="assets/scenes.js"></script>' : ''}
+<link rel="stylesheet" href="${base+siteCSS}">
+<link rel="stylesheet" href="${base+skinsCSS}">
+<script defer src="${base+siteJS}"></script>
+${file === 'index.html' ? `<script defer src="${scenesJS}"></script>` : ''}
 </head>
 <body id="top" data-base="${base}">
 <a class="skip" href="#main">跳到正文</a>

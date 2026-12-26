@@ -33,9 +33,9 @@ const appearance = (() => {
   return {select,save,modeKey,reduce}
 })()
 </script>
-<link rel="stylesheet" href="../assets/site.css">
-<link rel="stylesheet" href="../assets/skins.css">
-<script defer src="../assets/site.js"></script>
+<link rel="stylesheet" href="../assets/site.css?v=64068760599e">
+<link rel="stylesheet" href="../assets/skins.css?v=a09715eabd49">
+<script defer src="../assets/site.js?v=167d34fda13f"></script>
 
 </head>
 <body id="top" data-base="../">
@@ -49,23 +49,23 @@ const appearance = (() => {
 <a href="../repositories.html">仓库</a>
 <a href="../about.html">关于我</a></nav>
     <div class="tools">
-      <div class="picker">
-  <button type="button" id="choose-skin" aria-controls="skins" aria-expanded="false"><svg class="icon palette" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="M12 2a10 10 0 1 0 0 20c3 0 3-2 2-3.5-1-1.6.5-3.5 2-3.5h2c6 0 5-13-6-13ZM6.7 12h.2M9 7.5h.2M14.2 6.9h.2M18 10h.2"/></svg><span>主题</span></button>
-  <div id="skins" role="group" aria-label="选择主题" hidden>
-    <button type="button" data-look="pixel" aria-pressed="false">
+      <details class="picker">
+  <summary id="choose-skin" aria-controls="skins"><svg class="icon palette" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="M12 2a10 10 0 1 0 0 20c3 0 3-2 2-3.5-1-1.6.5-3.5 2-3.5h2c6 0 5-13-6-13ZM6.7 12h.2M9 7.5h.2M14.2 6.9h.2M18 10h.2"/></svg><span>主题</span></summary>
+  <form id="skins" method="get" aria-label="选择主题">
+    <button type="submit" name="skin" value="pixel" data-look="pixel">
       <span class="sample" aria-hidden="true"></span><span>像素黄昏<svg class="icon check" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="m4 12 5 5 11-11"/></svg></span>
     </button>
-<button type="button" data-look="orbit" aria-pressed="false">
+<button type="submit" name="skin" value="orbit" data-look="orbit">
       <span class="sample" aria-hidden="true"></span><span>星环远航<svg class="icon check" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="m4 12 5 5 11-11"/></svg></span>
     </button>
-<button type="button" data-look="ink" aria-pressed="false">
+<button type="submit" name="skin" value="ink" data-look="ink">
       <span class="sample" aria-hidden="true"></span><span>水墨群山<svg class="icon check" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="m4 12 5 5 11-11"/></svg></span>
     </button>
-<button type="button" data-look="neon" aria-pressed="false">
+<button type="submit" name="skin" value="neon" data-look="neon">
       <span class="sample" aria-hidden="true"></span><span>霓虹公路<svg class="icon check" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="m4 12 5 5 11-11"/></svg></span>
     </button>
-  </div>
-</div>
+  </form>
+</details>
       <button type="button" class="icon-btn" data-search aria-label="搜索" title="搜索 (/)"><svg class="icon search" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="M18.5 10.6a7.9 7.9 0 1 1-15.8 0 7.9 7.9 0 0 1 15.8 0ZM16.4 16.4 22 22"/></svg></button>
       <button type="button" class="icon-btn" data-theme-button aria-label="切换到浅色模式"><svg class="icon sun" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0ZM12 1v2m0 18v2M1 12h2m18 0h2M4.2 4.2l1.5 1.5m12.6 12.6 1.5 1.5M4.2 19.8l1.5-1.5M18.3 5.7l1.5-1.5"/></svg><svg class="icon moon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="M20.8 14A9.2 9.2 0 0 1 10 3.2 9.1 9.1 0 1 0 20.8 14Z"/></svg></button>
       <span class="divider"></span>

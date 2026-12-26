@@ -5,17 +5,20 @@
 [data-skin=neon],[data-look=neon] { --scene:url(images/scene-neon.webp) }
 .site-head { --gutter: max(5%,(100% - var(--max))/2) }
 #choose-skin {
+  cursor:pointer; list-style:none; user-select:none;
   display:flex; align-items:center; justify-content:center; gap:7px; height:35px;
   color:var(--accent); font-size:14px; font-weight:600; padding:0 12px;
   background:color-mix(in srgb,var(--accent) 7%,var(--bar));
   border:1px solid color-mix(in srgb,var(--accent) 32%,var(--border)); border-radius:8px
 }
+#choose-skin::-webkit-details-marker { display:none }
+.picker:not([open]) > form#skins { display:none }
 #choose-skin .palette { width:19px; height:19px }
 #choose-skin .palette path { stroke-width:2.1 }
-#choose-skin:is(:hover,[aria-expanded=true]) { border-color:var(--accent) }
+#choose-skin:hover,.picker[open] #choose-skin { border-color:var(--accent) }
 #skins {
   position:absolute; top:calc(100% - 5px); right:var(--gutter); z-index:2;
-  width:min(382px,90%); padding:14px; max-height:calc(100dvh - 80px); overflow-y:auto;
+  width:min(382px,90%); margin:0; padding:14px; max-height:calc(100dvh - 80px); overflow-y:auto;
   background:var(--bar); border:1px solid var(--border); border-radius:15px;
   box-shadow:0 16px 48px #02061452; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px
 }
