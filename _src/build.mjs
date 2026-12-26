@@ -70,6 +70,7 @@ const picker = `<details class="picker">
     ${Object.entries(skins).map(([id,title])=>`<button type="submit" name="skin" value="${id}" data-look="${id}">
       <span class="sample" aria-hidden="true"></span><span>${title}${icon('check')}</span>
     </button>`).join('\n')}
+    <p id="scene-tip"></p>
     <button type="button" class="motion" hidden>${icon('pause')}${icon('play')}<span></span></button>
     <button type="button" id="see-scene" aria-haspopup="dialog" hidden>${icon('expand')}欣赏背景</button>
   </form>

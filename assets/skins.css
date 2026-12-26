@@ -69,7 +69,12 @@ html .reading .world:after { background:color-mix(in srgb,var(--bg) 24%,transpar
 }
 .site-head { position:sticky; top:0; border-color:color-mix(in srgb,var(--sub) 14%,transparent) }
 .hero { min-height:380px; height:66vh; height:calc(var(--intro) - var(--mast)) }
+.hero p { width:fit-content }
 .expand-cover { right:0; bottom:var(--space) }
+#scene-tip {
+  grid-column:1/-1; color:var(--sub); font-size:13px; text-align:center; text-wrap:balance
+}
+[data-motion=off] #scene-tip,[data-graphics=static] #scene-tip { display:none }
 #skins :where(.motion,#see-scene) {
   display:flex; align-items:center; justify-content:center; gap:8px; min-height:38px;
   font-size:14px; color:var(--sub); border-radius:6px; background:var(--card); border:1px solid var(--border)
@@ -84,6 +89,7 @@ html .reading .world:after { background:color-mix(in srgb,var(--bg) 24%,transpar
   max-width:none; max-height:none; padding:0
 }
 #panorama::backdrop { background:transparent; backdrop-filter:none }
+[data-motion=on]:not([data-graphics=static]) #panorama { cursor:crosshair; touch-action:pinch-zoom }
 #panorama button {
   display:flex; align-items:center; gap:9px; position:absolute; top:calc(env(safe-area-inset-top) + 18px);
   right:5%; font-size:14px; background:var(--bar); color:var(--text);

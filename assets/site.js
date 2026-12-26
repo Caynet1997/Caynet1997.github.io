@@ -20,7 +20,15 @@ const pickerButton = find('#choose-skin')
 const disclosure = find('details.picker')
 const picker = find('#skins')
 const options = all('[data-look]')
+const sceneTip = find('#scene-tip')
+const gestures = {
+  pixel:'移动聚拢萤火虫，点击放飞像素爱心',
+  orbit:'移动改变星环视角，点击让彗星划过',
+  ink:'移动留下笔迹，点击晕墨，点水泛起涟漪',
+  neon:'左右转向，上下调速，点击冲刺'
+}
 function markSelection() {
+  if (sceneTip) sceneTip.textContent = gestures[root.dataset.skin]
   for (const button of options) {
     const active = button.dataset.look === root.dataset.skin
     button.setAttribute('aria-pressed',String(active))
