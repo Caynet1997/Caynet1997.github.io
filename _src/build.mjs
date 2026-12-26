@@ -204,7 +204,7 @@ page('index.html',`<section class="hero">
     </section>
   </div>
   <section class="showcase">${heading('photo','作品画廊','gallery.html','全部图片')}
-    <div class="photos">${['fleet-crossfire','orelight-mine','bay'].map(imgById).map(photo).join('')}</div>
+    <div class="photos">${['ore-perf-near','fleet-crossfire','bay'].map(imgById).map(photo).join('')}</div>
   </section>
 </div>`)
 
@@ -222,9 +222,16 @@ page('repositories.html', `<div class="wrap inside">
     </div></section>`).join('')}</div>
 </div>`,{title:'代码仓库'})
 
+// Keep a project's notes next to each other without changing photo order or deep links.
+const filterGroups = new Map()
+for (const item of galleryGroups) {
+  const key = galleryNotes.get(item[0])?.project || item[0]
+  if (!filterGroups.has(key)) filterGroups.set(key,[])
+  filterGroups.get(key).push(item)
+}
 page('gallery.html',`<div class="wrap inside">
   ${titleBlock('photo','作品画廊')}
-  ${filters([...galleryGroups])}
+  ${filters([...filterGroups.values()].flat())}
   <div class="photos">${images.map(photo).join('')}</div>
 </div>`,{title:'作品画廊',image:'loop'})
 
@@ -261,26 +268,36 @@ function renderScreenshots(block) {
 // Render the note's Markdown timing table. Keep all measurements available without JS.
 function renderTimings(block) {
   const [headers,divider,...rows] = block.split(/\r?\n/).map(line => line.slice(1,-1).split('|').map(s=>s.trim()))
-  if (!['战机','敌舰'].includes(headers[0]) || headers.slice(1).join()!=='优化前,优化后,复测 1,复测 2,复测 3' ||
-      divider?.length!==6 || !rows.length || rows.some(row=>row.length!==6 || row.some(x=>!/^\d+(?:\.\d+)?$/.test(x) || !Number.isFinite(+x) || +x<=0)))
+  const [axis,...columns] = headers
+  const fleet = ['战机','敌舰'].includes(axis)
+  const mining = axis==='采矿场景'
+  const expected = fleet ? '优化前,优化后,复测 1,复测 2,复测 3'
+    : mining ? '优化前,优化后,第二轮' : '优化前,优化后,独立复验'
+  if ((!fleet && !mining && axis!=='分裂轮次') || columns.join()!==expected ||
+      divider?.length!==headers.length || !rows.length || rows.some(([label,...values])=>!label || values.length!==columns.length ||
+        values.some(x=>!/^\d+(?:\.\d+)?$/.test(x) || !Number.isFinite(+x) || +x<=0)))
     throw Error('Invalid P95 timing table')
   const peak = Math.max(...rows.flatMap(row=>row.slice(1).map(Number)))
-  const name = headers[0]+'数量'
+  const name = fleet ? axis+'数量' : axis
+  const caption = mining ? '无窗口采矿 · 固定步' : '128 组分裂 · 碰撞后下一步'
+  const labels = fleet ? [axis,'第 1 轮','第 2 轮','第 3 轮','中位数']
+    : mining ? ['场景','优化前','优化后 1','优化后 2'] : ['轮次','优化前','优化后','独立复验']
   const groups = rows.map(([size,before,after]) => {
     const bars = [before,after].map((v,i)=>`<div class="measure"><span>${headers[i+1]}</span><i aria-hidden="true" style="--width:${(+v/peak*100).toFixed(3)}%"></i><b>${v}</b></div>`).join('')
-    return `<section><h3>${size} 艘${headers[0]}</h3>${bars}</section>`
+    return `<section><h3>${esc(size)}${fleet?' 艘'+axis:''}</h3>${bars}</section>`
   }).join('')
-  const retests = rows.map(([size,,, ...samples])=>{
-    const median = [...samples].sort((a,b)=>+a-+b)[1]
-    return `<tr><th scope="row">${size}</th>${samples.map(v=>`<td>${v}</td>`).join('')}<td>${median}</td></tr>`
+  const retests = rows.map(([size,...values])=>{
+    const samples = fleet ? values.slice(2) : values
+    if (fleet) samples.push([...samples].sort((a,b)=>+a-+b)[1])
+    return `<tr><th scope="row">${esc(size)}</th>${samples.map(v=>`<td>${v}</td>`).join('')}</tr>`
   }).join('')
   return `<div class="timings">
-    <div class="shot-controls" role="group" aria-label="按${name}切换测试记录" hidden><button type="button">历史对照</button><button type="button">三轮复测</button></div>
+    <div class="shot-controls" role="group" aria-label="按${name}切换测试记录" hidden><button type="button">${fleet?'历史对照':'优化前后'}</button><button type="button">${fleet?'三轮复测':'逐轮数据'}</button></div>
     <div aria-live="polite">
-      <figure><figcaption>历史对照 · 单步 P95（ms）</figcaption>${groups}</figure>
-      <figure><figcaption>当前版本 · 单步 P95（ms）</figcaption>
-        <table aria-label="${name}与三次单步 P95 耗时，单位为毫秒">
-          <thead><tr>${[headers[0],'第 1 轮','第 2 轮','第 3 轮','中位数'].map(h=>`<th scope="col">${h}</th>`).join('')}</tr></thead>
+      <figure><figcaption>${fleet?'历史对照 · 单步':caption} P95（ms）${mining?' · 优化后取第一轮':''}</figcaption>${groups}</figure>
+      <figure><figcaption>${fleet?'当前版本 · 单步':caption} P95（ms）</figcaption>
+        <table aria-label="${name}与单步 P95 耗时，单位为毫秒">
+          <thead><tr>${labels.map(h=>`<th scope="col">${h}</th>`).join('')}</tr></thead>
           <tbody>${retests}</tbody>
         </table>
       </figure>

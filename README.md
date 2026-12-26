@@ -38,4 +38,4 @@
 
 ## 画面来源
 
-首页像素插画《黄昏列车》由 AI 生成。画廊使用[《星线防线》舰队物理](https://caynet1997.github.io/posts/godot-fleet-physics.html)、[《ORELIGHT》矿带巡航](https://caynet1997.github.io/posts/bevy-orelight.html)、[《星线防线》造舰工坊](https://caynet1997.github.io/posts/godot-shipyard.html)、[MirrorBay](https://github.com/Caynet1997/MirrorBay)、[Flax Spline Toolkit](https://github.com/Caynet1997/Flax_Engine_Spline_Toolkit) 和 [SplineMesh](https://github.com/Caynet1997/SplineMesh) 的实机与基准回放截图，已转为 WebP。
+首页像素插画《黄昏列车》由 AI 生成。画廊使用[《ORELIGHT》百万格采矿性能迭代](https://caynet1997.github.io/posts/bevy-orelight-performance.html)、[《星线防线》舰队物理](https://caynet1997.github.io/posts/godot-fleet-physics.html)、[《ORELIGHT》矿带巡航](https://caynet1997.github.io/posts/bevy-orelight.html)、[《星线防线》造舰工坊](https://caynet1997.github.io/posts/godot-shipyard.html)、[MirrorBay](https://github.com/Caynet1997/MirrorBay)、[Flax Spline Toolkit](https://github.com/Caynet1997/Flax_Engine_Spline_Toolkit) 和 [SplineMesh](https://github.com/Caynet1997/SplineMesh) 的实机与基准回放截图，已转为 WebP。

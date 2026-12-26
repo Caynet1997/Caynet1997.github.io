@@ -30,6 +30,7 @@ export const repositories = [
 // Each gallery image links to either a public repo or a published note.
 // The image id is the filename in assets/images, without .webp.
 export const images = [
+  { id: 'ore-perf-near', title: '百万格采矿 · 切口近景', post: 'bevy-orelight-performance', alt: '第 4 轮测试的局部视角，工业舰正沿百万格矿体的边缘开采，右上角保留性能面板' },
   { id: 'fleet-crossfire', title: '舰队物理 · 恒星旁的交火', post: 'godot-fleet-physics', alt: '远征交火测试的第 33 步，右侧的爆炸照亮转向中的蓝白舰队' },
   { id: 'orelight-mine', title: '矿带巡航 · 装入 10 kg', post: 'bevy-orelight', alt: '工业舰停在矿体 A 左侧，绿色采矿束击中矿脉，货舱已装入 10 kg' },
   { id: 'shipyard', title: '造舰工坊 · 隼翼护卫舰', post: 'godot-shipyard', alt: '工坊中的隼翼护卫舰，五个模块安装在中央甲板上' },
@@ -60,7 +61,14 @@ export const images = [
   { id: 'fleet-converge', title: '600 艘战机 · 第 45 步', post: 'godot-fleet-physics', alt: '运动基准回放 1.5 秒时，战机从四面向中心汇合，外沿仍能看出行列' },
   { id: 'fleet-dense', title: '600 艘战机 · 第 120 步', post: 'godot-fleet-physics', alt: '运动基准回放 4 秒时，600 艘战机聚成一个密集的圆团' },
   { id: 'fleet-ready', title: '远征交火 · 双线布阵', post: 'godot-fleet-physics', alt: '远征交火测试开始时，母舰右侧的 32 艘战舰排成四列，敌人从两侧接近' },
-  { id: 'fleet-break', title: '远征交火 · 第 54 步', post: 'godot-fleet-physics', alt: '远征交火测试的第 54 步，右侧编队散开，左侧防线仍在交火' }
+  { id: 'fleet-break', title: '远征交火 · 第 54 步', post: 'godot-fleet-physics', alt: '远征交火测试的第 54 步，右侧编队散开，左侧防线仍在交火' },
+  { id: 'ore-perf-before', title: '全景采矿 · 第 3 轮', post: 'bevy-orelight-performance', alt: '百万格矿体在画面右侧，帧间隔曲线几乎全是橙色，窗口约每秒 3 帧' },
+  { id: 'ore-perf-mesh', title: '分块渲染 · 第 4 轮', post: 'bevy-orelight-performance', alt: '矿体位置不变，开始复用没有变化的网格后，橙色耗时尖峰之间出现空隙' },
+  { id: 'ore-perf-mining', title: '连通性优化 · 第 5 轮', post: 'bevy-orelight-performance', alt: '全景持续采矿的第二轮结束时，性能面板显示近期帧间隔约 8 毫秒' },
+  { id: 'ore-perf-impact', title: '实验室 · 撞击后的下一步', post: 'bevy-orelight-performance', alt: 'V2 迎面撞击实验，第 9 步发生接触，第 10 步材料损失生效，靶板边缘出现缺口' },
+  { id: 'ore-perf-sight', title: '混合遭遇 · 第 7 轮', post: 'bevy-orelight-performance', alt: '后方敌舰打掉尾部传感器，工业舰在矿体左侧失去后方视野，模拟耗时持续升高' },
+  { id: 'ore-perf-mixed', title: '综合回放 · 第 11 轮', post: 'bevy-orelight-performance', alt: '混合遭遇第二轮末帧，右上角分别显示固定步耗时和显示帧间隔' },
+  { id: 'ore-perf-seam', title: '实验室 · 跨块接缝', post: 'bevy-orelight-performance', alt: 'V2 跨块接缝实验中，切口将蓝色板材分成两块，断口两侧各有一个质心标记' }
 ]
 
 export const cover = { id: 'cover', title: '黄昏列车', alt: '像素插画，一只系着青色围巾的黑猫在湖边看列车驶向夕阳' }

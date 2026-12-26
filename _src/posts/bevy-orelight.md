@@ -2,6 +2,7 @@ title: 《ORELIGHT》货舱还剩 2 L 就满了？
 date: 2026-12-26
 category: Bevy
 project: ORELIGHT
+series: 矿带巡航
 image: orelight-mine
 thumbnail: closeup
 alt: ORELIGHT 的工业舰正用绿色采矿束开采蓝绿色矿脉，货舱显示 10 kg 和 2 L
