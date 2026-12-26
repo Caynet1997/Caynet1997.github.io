@@ -152,6 +152,8 @@ svg { display: block; flex-shrink: 0 }
 .showcase { margin-top: 56px }
 .photos { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 32px 24px }
 .photo-frame { display: block; aspect-ratio: 1.65 }
+.photo-frame[data-note] { background: #080e18 }
+.photo-frame[data-note] img { object-fit: contain }
 .photo-frame span { position: absolute; background: #0c1120c9; border-radius: 6px; right: 14px; bottom: 14px; padding: 8px; opacity: 0; transition: opacity .2s; color: white }
 .photo-frame:is(:hover,:focus-visible) span { opacity: 1 }
 .photo-item h3 { margin: 12px 0 2px; font-size: 17px }
@@ -231,6 +233,7 @@ dialog::backdrop { background: #020610bd; backdrop-filter: blur(7px) }
 [data-step="1"] { right: 14px }
 .view-meta { justify-content: space-between; padding: 15px 22px; gap: 16px }
 .view-meta a { color: var(--button); gap: 6px; font-size: 14px; flex-shrink: 0 }
+.view-meta [data-action-label] { font-weight: 500 }
 .view-meta span { color: #a0adc2; font: 14px var(--mono); margin-right: 18px }
 .view-meta span:empty { display: none }
 .view-meta strong { font-size: 16px }

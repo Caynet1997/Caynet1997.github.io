@@ -23,7 +23,9 @@
 ![拆梁后](../../assets/images/shipyard-open.webp "闭环打开，甲板消失。")
 ```
 
-独立笔记和配图不会自动加入仓库页或画廊。文章、搜索索引、RSS、提交的 Markdown 和图片都公开可见。只提交审核过的内容，把本地草稿和运行日志留在 `_work/`。
+独立笔记和配图不会自动加入仓库页或画廊。要将已公开的配图加入画廊，在 `_src/content.mjs` 的 `images` 数组中为每张图设置 `post`，填写文章文件名（不含扩展名），省略 `repo`。项目名取自文章的 `project`，缩略图下方和大图中的链接都会打开开发笔记。可参考[《星线防线》画廊](https://caynet1997.github.io/gallery.html?project=godot-shipyard)。
+
+文章、搜索索引、RSS、提交的 Markdown 和图片都公开可见。只提交审核过的内容，把本地草稿和运行日志留在 `_work/`。
 
 ## 修改图片和仓库
 
@@ -34,4 +36,4 @@
 
 ## 画面来源
 
-首页像素插画《黄昏列车》由 AI 生成。画廊使用 [MirrorBay](https://github.com/Caynet1997/MirrorBay)、[Flax Spline Toolkit](https://github.com/Caynet1997/Flax_Engine_Spline_Toolkit) 和 [SplineMesh](https://github.com/Caynet1997/SplineMesh) 的运行截图，已转为 WebP。
+首页像素插画《黄昏列车》由 AI 生成。画廊使用[《星线防线》造舰工坊](https://caynet1997.github.io/posts/godot-shipyard.html)、[MirrorBay](https://github.com/Caynet1997/MirrorBay)、[Flax Spline Toolkit](https://github.com/Caynet1997/Flax_Engine_Spline_Toolkit) 和 [SplineMesh](https://github.com/Caynet1997/SplineMesh) 的运行截图，已转为 WebP。

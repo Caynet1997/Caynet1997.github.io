@@ -41,11 +41,24 @@ const posts = readdirSync('_src/posts').filter(file => file.endsWith('.md')).map
 }).sort((a,b)=> b.date.localeCompare(a.date) || images.findIndex(i=>i.id===a.image) - images.findIndex(i=>i.id===b.image))
 
 for (const img of [cover,...images]) if (!existsSync(asset(img.id))) throw Error('Missing image '+ img.id)
+const galleryGroups = new Map()
+const galleryNotes = new Map()
+for (const img of images) {
+  if (!!img.repo === !!img.post) throw Error('Choose exactly one gallery destination for '+img.id)
+  if (img.post) {
+    const post = posts.find(p => p.slug === img.post)
+    if (!post?.project) throw Error('Missing project note: '+img.post)
+    galleryNotes.set(img.post,post)
+    galleryGroups.set(img.post,post.project)
+  } else {
+    galleryGroups.set(img.repo,repoById(img.repo).title)
+  }
+}
 const menu = {'index.html':'首页','blog.html':'开发日志','gallery.html':'画廊','repositories.html':'仓库','about.html':'关于我'}
 const searchIndex = [
   ...posts.map(p=>['日志',p.title,postPath(p),[p.category,p.project || p.repo.title,p.summary,...p.blocks.filter(b=>!b.startsWith('!['))].join(' ')]),
   ...repositories.map(r=>['仓库',r.title,url(r),[r.id,...r.topics,r.description,r.language || 'C#'].join(' ')]),
-  ...images.map(i=>['图片',i.title,photoPath(i),i.alt+' '+repoById(i.repo).title])
+  ...images.map(i=>['图片',i.title,photoPath(i),[i.alt,galleryGroups.get(i.post || i.repo),galleryNotes.get(i.post)?.category].join(' ')])
 ]
 
 const pages = []
@@ -109,7 +122,7 @@ ${content}
     <button class="icon-btn" data-step="-1" aria-label="上一张">${icon('left')}</button>
     <button class="icon-btn" data-step="1" aria-label="下一张">${icon('right')}</button>
   </div>
-  <div class="view-meta" aria-live="polite"><div><span></span><strong></strong></div><a target="_blank" rel="noopener noreferrer">查看仓库 ${icon('outside')}</a></div>
+  <div class="view-meta" aria-live="polite"><div><span></span><strong></strong></div><a hidden rel="noopener noreferrer"><b data-action-label></b> ${icon('outside')}</a></div>
 </dialog>
 <script type="application/json" id="search-index">${JSON.stringify(searchIndex).replaceAll('<','\\u003c')}</script>
 </body>
@@ -145,12 +158,18 @@ function repoCard(r) {
 
 function viewerLink(img,base,html,cls) {
   const repo = img.repo ? url(repoById(img.repo)) : ''
-  return `<a class="${cls}" data-view="${img.id}" data-title="${img.title}" data-repo="${repo}" data-alt="${img.alt}" href="${base+asset(img.id)}" aria-label="放大查看${img.title}">${html}</a>`
+  const note = img.post ? ` data-note="${base+postPath(galleryNotes.get(img.post))}"` : ''
+  return `<a class="${cls}" data-view="${img.id}" data-title="${img.title}" data-repo="${repo}"${note} data-alt="${img.alt}" href="${base+asset(img.id)}" aria-label="放大查看${img.title}">${html}</a>`
 }
 function photo(img) {
-  return `<figure class="photo-item" data-category="${img.repo}">
+  const group = img.post || img.repo
+  const label = esc(galleryGroups.get(group))
+  const link = img.post
+    ? `<a href="${postPath(galleryNotes.get(img.post))}">${label} · 阅读笔记 ${icon('right')}</a>`
+    : githubLink(url(repoById(img.repo)),label+' '+icon('outside'))
+  return `<figure class="photo-item" data-category="${group}">
     ${viewerLink(img,'',`<img loading="lazy" src="${asset(img.id)}" alt="${img.alt}"><span>${icon('expand')}</span>`,'photo-frame')}
-    <figcaption><h3>${img.title}</h3>${githubLink(url(repoById(img.repo)), repoById(img.repo).title+' '+icon('outside'))}</figcaption>
+    <figcaption><h3>${img.title}</h3>${link}</figcaption>
   </figure>`
 }
 const filters = items => `<div class="filters" role="group" aria-label="筛选内容">
@@ -185,7 +204,7 @@ page('index.html',`<section class="hero">
     </section>
   </div>
   <section class="showcase">${heading('photo','作品画廊','gallery.html','全部图片')}
-    <div class="photos">${[images[3],images[6],images[2]].map(photo).join('')}</div>
+    <div class="photos">${['shipyard-frame','lab','bay'].map(imgById).map(photo).join('')}</div>
   </section>
 </div>`)
 
@@ -205,7 +224,7 @@ page('repositories.html', `<div class="wrap inside">
 
 page('gallery.html',`<div class="wrap inside">
   ${titleBlock('photo','作品画廊')}
-  ${filters(repositories.filter(r=>images.some(i=>i.repo===r.id)).map(r=>[r.id,r.title]))}
+  ${filters([...galleryGroups])}
   <div class="photos">${images.map(photo).join('')}</div>
 </div>`,{title:'作品画廊',image:'loop'})
 
@@ -262,7 +281,9 @@ for (const p of posts) {
     <div class="prose">${p.blocks.map(renderBlock).join('\n')}</div>
     <nav class="post-end" aria-label="相关链接">
     ${p.repo ? githubLink(source,icon('github')+p.repo.title+' · 项目源码 '+icon('outside')) : '<strong>'+esc(p.project)+'</strong>'}
-    ${p.repo ? `<a href="../${photoPath(img)}">${icon('photo')}在画廊中查看</a>` : '<a href="../blog.html">'+icon('book')+'全部日志</a>'}
+    ${p.repo ? `<a href="../${photoPath(img)}">${icon('photo')}在画廊中查看</a>`
+      : galleryNotes.has(p.slug) ? `<a href="../gallery.html?project=${p.slug}">${icon('photo')}查看全部实机截图</a>`
+      : '<a href="../blog.html">'+icon('book')+'全部日志</a>'}
     </nav>
   </article>`, {title:p.title,summary:p.summary,image:p.image,current:'blog.html'})
 }

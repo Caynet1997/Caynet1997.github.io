@@ -90,11 +90,22 @@ search.addEventListener('keydown', e => {
 })
 
 const filterButtons = all('[data-filter]')
+const galleryPage = !!find('.inside .photos')
 function filter(value) {
   for (const btn of filterButtons) btn.setAttribute('aria-pressed',String(btn.dataset.filter === value))
   for (const item of all('[data-category]')) item.hidden = !!value && item.dataset.category !== value
+  if (galleryPage && location.protocol !== 'file:') {
+    const url = new URL(location.href)
+    if (value) url.searchParams.set('project',value)
+    else url.searchParams.delete('project')
+    history.replaceState(null,'',url)
+  }
 }
 for (const button of filterButtons) button.onclick = () => filter(button.dataset.filter)
+if (galleryPage) {
+  const project = new URLSearchParams(location.search).get('project')
+  if (project && filterButtons.some(btn=>btn.dataset.filter === project)) filter(project)
+}
 
 // Keep all frames readable without JavaScript and in the full-size viewer.
 for (const series of all('.shots')) {
@@ -112,7 +123,6 @@ for (const series of all('.shots')) {
 
 const viewer = find('#viewer')
 const links = all('[data-view]')
-const galleryPage = !!find('.inside .photos')
 const activePhotos = () => links.filter(link => !link.closest('[data-category][hidden]'))
 const largeImage = viewer.querySelector('img')
 let currentPhoto
@@ -124,10 +134,13 @@ function view(link) {
   largeImage.src = link.href
   find('.view-meta strong').textContent = link.dataset.title
   find('.view-meta span').textContent = total === 1 ? '' : (active.indexOf(link)+1) + ' / ' + total
-  const repo = find('.view-meta a')
-  repo.hidden = !link.dataset.repo
-  if (repo.hidden) repo.removeAttribute('href')
-  else repo.href = link.dataset.repo
+  const action = find('.view-meta a')
+  const {note,repo} = link.dataset
+  action.hidden = !note && !repo
+  if (action.hidden) action.removeAttribute('href')
+  else action.href = note || repo
+  action.target = note ? '_self' : '_blank'
+  action.querySelector('[data-action-label]').textContent = note ? '阅读笔记' : '查看仓库'
   for (const button of all('[data-step]')) button.hidden = total < 2
   if (!viewer.open) viewer.showModal()
   if (galleryPage && location.hash !== '#' + link.dataset.view) {
