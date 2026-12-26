@@ -33,12 +33,15 @@ const appearance = (() => {
   return {select,save,modeKey,reduce}
 })()
 </script>
-<link rel="stylesheet" href="assets/site.css?v=64068760599e">
-<link rel="stylesheet" href="assets/skins.css?v=a09715eabd49">
-<script defer src="assets/site.js?v=167d34fda13f"></script>
-
+<link rel="stylesheet" href="assets/site.css?v=2ffa5c29c162">
+<link rel="stylesheet" href="assets/skins.css?v=0037690a0cee">
+<script defer src="assets/site.js?v=d0fe002ce289"></script>
+<script defer src="assets/scenes.js?v=dc19141773a2"></script>
 </head>
-<body id="top" data-base="">
+<body id="top" data-base="" class="reading">
+<div class="world" aria-hidden="true">
+  <canvas id="sky"></canvas>
+</div>
 <a class="skip" href="#main">跳到正文</a>
 <header class="site-head">
   <div class="wrap toolbar">
@@ -64,6 +67,8 @@ const appearance = (() => {
 <button type="submit" name="skin" value="neon" data-look="neon">
       <span class="sample" aria-hidden="true"></span><span>霓虹公路<svg class="icon check" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="m4 12 5 5 11-11"/></svg></span>
     </button>
+    <button type="button" class="motion" hidden><svg class="icon pause" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="M8 5v14M16 5v14"/></svg><svg class="icon play" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="M6 4l13 8-13 8Z"/></svg><span></span></button>
+    <button type="button" id="see-scene" aria-haspopup="dialog" hidden><svg class="icon expand" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="M3 9V3h6M15 3h6v6M3 15v6h6m6 0h6v-6"/></svg>欣赏背景</button>
   </form>
 </details>
       <button type="button" class="icon-btn" data-search aria-label="搜索" title="搜索 (/)"><svg class="icon search" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="M18.5 10.6a7.9 7.9 0 1 1-15.8 0 7.9 7.9 0 0 1 15.8 0ZM16.4 16.4 22 22"/></svg></button>
@@ -136,6 +141,9 @@ const appearance = (() => {
   <span>© 2026 Caynet</span>
   <div><a class="" href="https://github.com/Caynet1997" target="_blank" rel="noopener noreferrer"><svg class="icon github" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12 .6C5.55.6.34 5.82.34 12.26a11.66 11.66 0 0 0 7.97 11.06c.58.1.8-.25.8-.56v-2.18c-3.24.7-3.93-1.37-3.93-1.37-.53-1.35-1.3-1.7-1.3-1.7-1.06-.72.08-.7.08-.7 1.17.08 1.79 1.2 1.79 1.2 1.04 1.79 2.73 1.27 3.4.97.1-.76.4-1.27.74-1.56-2.59-.3-5.31-1.3-5.31-5.77 0-1.27.45-2.31 1.2-3.13-.12-.3-.52-1.48.12-3.09 0 0 .98-.31 3.2 1.2a11.16 11.16 0 0 1 5.83 0c2.23-1.51 3.2-1.2 3.2-1.2.65 1.61.24 2.79.12 3.09a4.5 4.5 0 0 1 1.2 3.13c0 4.49-2.73 5.47-5.33 5.76.42.36.79 1.07.79 2.16v3.19c0 .31.21.67.8.56a11.66 11.66 0 0 0 7.96-11.06C23.66 5.82 18.44.6 12 .6Z"/></svg> GitHub</a><a href="feed.xml"><svg class="icon rss" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="M4 4a16 16 0 0 1 16 16M4 11a9 9 0 0 1 9 9M6 19a1 1 0 1 1-2 0 1 1 0 1 1 2 0Z"/></svg> RSS</a><a class="icon-btn" aria-label="回到顶部" href="#top"><svg class="icon up" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="m5 11 7-7 7 7M12 4v16"/></svg></a></div>
 </div></footer>
+<dialog id="panorama" aria-label="欣赏背景">
+  <button type="button" data-close><svg class="icon close" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="M5 5l14 14M19 5 5 19"/></svg>返回页面</button>
+</dialog>
 <dialog id="search" aria-label="站内搜索">
   <div class="query"><svg class="icon search" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="M18.5 10.6a7.9 7.9 0 1 1-15.8 0 7.9 7.9 0 0 1 15.8 0ZM16.4 16.4 22 22"/></svg><input id="query" aria-label="搜索关键词" type="search" autocomplete="off" placeholder="搜索日志、图片和仓库…" autofocus><button type="button" class="icon-btn" data-close aria-label="关闭搜索"><svg class="icon close" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="M5 5l14 14M19 5 5 19"/></svg></button></div>
   <p id="match-count" role="status"></p>

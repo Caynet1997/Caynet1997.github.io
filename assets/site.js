@@ -76,6 +76,7 @@ for (const button of options) button.onclick = e => {
 find('.picker').addEventListener('keydown', e => {
   if (!isPickerOpen()) return
   if (e.key === 'Escape') return closePicker()
+  if (e.target !== pickerButton && !options.includes(e.target)) return
   const step = {ArrowLeft:-1,ArrowRight:1,ArrowUp:-2,ArrowDown:2}[e.key]
   if (!step) return
   e.preventDefault()
@@ -93,6 +94,8 @@ if (motion) {
   function motionLabel() {
     motion.title = root.dataset.motion === 'on' ? '暂停背景动画' : '播放背景动画'
     motion.setAttribute('aria-label',motion.title)
+    const label = motion.querySelector('span')
+    if (label) label.textContent = motion.title
   }
   motionLabel()
   motion.hidden = false
@@ -100,6 +103,7 @@ if (motion) {
     root.dataset.motion = root.dataset.motion === 'on' ? 'off' : 'on'
     appearance.save('motion',root.dataset.motion)
     motionLabel()
+    closePicker()
     window.dispatchEvent(new Event('devlog:scene'))
   }
   appearance.reduce.addEventListener?.('change', e => {
@@ -107,6 +111,16 @@ if (motion) {
     motionLabel()
     window.dispatchEvent(new Event('devlog:scene'))
   })
+}
+
+const panorama = find('#panorama')
+if (panorama) {
+  const preview = find('#see-scene')
+  preview.hidden = false
+  preview.onclick = () => {
+    closePicker()
+    panorama.showModal()
+  }
 }
 
 const menuButton = find('.menu-btn')
@@ -277,7 +291,7 @@ viewer.addEventListener('touchend', e => {
   gesture = null
 },{passive:true})
 document.addEventListener('keydown', e => {
-  if (e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return
+  if (panorama?.open || e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return
   if (viewer.open) {
     if (e.key === 'ArrowRight') changePhoto(1)
     if (e.key === 'ArrowLeft') changePhoto(-1)

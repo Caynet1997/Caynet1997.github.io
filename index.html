@@ -33,12 +33,15 @@ const appearance = (() => {
   return {select,save,modeKey,reduce}
 })()
 </script>
-<link rel="stylesheet" href="assets/site.css?v=64068760599e">
-<link rel="stylesheet" href="assets/skins.css?v=a09715eabd49">
-<script defer src="assets/site.js?v=167d34fda13f"></script>
-<script defer src="assets/scenes.js?v=8955f2829833"></script>
+<link rel="stylesheet" href="assets/site.css?v=2ffa5c29c162">
+<link rel="stylesheet" href="assets/skins.css?v=0037690a0cee">
+<script defer src="assets/site.js?v=d0fe002ce289"></script>
+<script defer src="assets/scenes.js?v=dc19141773a2"></script>
 </head>
-<body id="top" data-base="">
+<body id="top" data-base="" class="front">
+<div class="world" aria-hidden="true">
+  <canvas id="sky"></canvas>
+</div>
 <a class="skip" href="#main">跳到正文</a>
 <header class="site-head">
   <div class="wrap toolbar">
@@ -64,6 +67,8 @@ const appearance = (() => {
 <button type="submit" name="skin" value="neon" data-look="neon">
       <span class="sample" aria-hidden="true"></span><span>霓虹公路<svg class="icon check" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="m4 12 5 5 11-11"/></svg></span>
     </button>
+    <button type="button" class="motion" hidden><svg class="icon pause" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="M8 5v14M16 5v14"/></svg><svg class="icon play" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="M6 4l13 8-13 8Z"/></svg><span></span></button>
+    <button type="button" id="see-scene" aria-haspopup="dialog" hidden><svg class="icon expand" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="M3 9V3h6M15 3h6v6M3 15v6h6m6 0h6v-6"/></svg>欣赏背景</button>
   </form>
 </details>
       <button type="button" class="icon-btn" data-search aria-label="搜索" title="搜索 (/)"><svg class="icon search" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="M18.5 10.6a7.9 7.9 0 1 1-15.8 0 7.9 7.9 0 0 1 15.8 0ZM16.4 16.4 22 22"/></svg></button>
@@ -76,8 +81,6 @@ const appearance = (() => {
 </header>
 <main id="main">
 <section class="hero">
-  <img class="scenery" src="assets/images/cover.webp" alt="像素插画，一只系着青色围巾的黑猫在湖边看列车驶向夕阳" width="2172" height="724" fetchpriority="high">
-  <canvas id="sky" aria-hidden="true"></canvas>
   <div class="wrap">
     <div class="hero-copy">
       <div class="lives"><svg class="pixel heart" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 13 12" aria-hidden="true" shape-rendering="crispEdges"><path fill="#ff686f" d="M2 0h3v1H2ZM8 0h3v1H8ZM1 1h2v1H1ZM5 1h1v1H5ZM7 1h5v1H7ZM0 2h2v1H0ZM4 2h8v1H4ZM0 3h1v1H0ZM2 3h10v1H2ZM0 4h11v1H0ZM0 5h11v1H0ZM1 6h9v1H1ZM2 7h7v1H2ZM3 8h5v1H3ZM4 9h3v1H4ZM5 10h1v1H5Z"/><path fill="#c43d58" d="M12 2h1v1H12ZM12 3h1v1H12ZM11 4h2v1H11ZM11 5h2v1H11ZM10 6h2v1H10ZM9 7h2v1H9ZM8 8h2v1H8ZM7 9h2v1H7ZM6 10h2v1H6ZM6 11h1v1H6Z"/><path fill="#ffa7a2" d="M3 1h2v1H3ZM2 2h2v1H2ZM1 3h1v1H1Z"/></svg><svg class="pixel heart" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 13 12" aria-hidden="true" shape-rendering="crispEdges"><path fill="#ff686f" d="M2 0h3v1H2ZM8 0h3v1H8ZM1 1h2v1H1ZM5 1h1v1H5ZM7 1h5v1H7ZM0 2h2v1H0ZM4 2h8v1H4ZM0 3h1v1H0ZM2 3h10v1H2ZM0 4h11v1H0ZM0 5h11v1H0ZM1 6h9v1H1ZM2 7h7v1H2ZM3 8h5v1H3ZM4 9h3v1H4ZM5 10h1v1H5Z"/><path fill="#c43d58" d="M12 2h1v1H12ZM12 3h1v1H12ZM11 4h2v1H11ZM11 5h2v1H11ZM10 6h2v1H10ZM9 7h2v1H9ZM8 8h2v1H8ZM7 9h2v1H7ZM6 10h2v1H6ZM6 11h1v1H6Z"/><path fill="#ffa7a2" d="M3 1h2v1H3ZM2 2h2v1H2ZM1 3h1v1H1Z"/></svg><svg class="pixel heart" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 13 12" aria-hidden="true" shape-rendering="crispEdges"><path fill="#ff686f" d="M2 0h3v1H2ZM8 0h3v1H8ZM1 1h2v1H1ZM5 1h1v1H5ZM7 1h5v1H7ZM0 2h2v1H0ZM4 2h8v1H4ZM0 3h1v1H0ZM2 3h10v1H2ZM0 4h11v1H0ZM0 5h11v1H0ZM1 6h9v1H1ZM2 7h7v1H2ZM3 8h5v1H3ZM4 9h3v1H4ZM5 10h1v1H5Z"/><path fill="#c43d58" d="M12 2h1v1H12ZM12 3h1v1H12ZM11 4h2v1H11ZM11 5h2v1H11ZM10 6h2v1H10ZM9 7h2v1H9ZM8 8h2v1H8ZM7 9h2v1H7ZM6 10h2v1H6ZM6 11h1v1H6Z"/><path fill="#ffa7a2" d="M3 1h2v1H3ZM2 2h2v1H2ZM1 3h1v1H1Z"/></svg></div>
@@ -93,7 +96,6 @@ const appearance = (() => {
         <a class="btn glass" href="gallery.html"><svg class="icon photo" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="M5 3h14q2 0 2 2v14q0 2-2 2H5q-2 0-2-2V5q0-2 2-2ZM3 17l5-5 4 4 5-6 4 5M10 8a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0Z"/></svg>浏览画廊</a>
       </div>
     </div>
-    <button type="button" class="icon-btn motion" aria-label="暂停背景动画" hidden><svg class="icon pause" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="M8 5v14M16 5v14"/></svg><svg class="icon play" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="M6 4l13 8-13 8Z"/></svg></button>
     <a class="expand-cover icon-btn" data-view="cover" data-title="黄昏列车" data-repo="" data-alt="像素插画，一只系着青色围巾的黑猫在湖边看列车驶向夕阳" href="assets/images/cover.webp" aria-label="放大查看黄昏列车"><svg class="icon expand" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="M3 9V3h6M15 3h6v6M3 15v6h6m6 0h6v-6"/></svg></a>
   </div>
 </section>
@@ -166,6 +168,9 @@ const appearance = (() => {
   <span>© 2026 Caynet</span>
   <div><a class="" href="https://github.com/Caynet1997" target="_blank" rel="noopener noreferrer"><svg class="icon github" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12 .6C5.55.6.34 5.82.34 12.26a11.66 11.66 0 0 0 7.97 11.06c.58.1.8-.25.8-.56v-2.18c-3.24.7-3.93-1.37-3.93-1.37-.53-1.35-1.3-1.7-1.3-1.7-1.06-.72.08-.7.08-.7 1.17.08 1.79 1.2 1.79 1.2 1.04 1.79 2.73 1.27 3.4.97.1-.76.4-1.27.74-1.56-2.59-.3-5.31-1.3-5.31-5.77 0-1.27.45-2.31 1.2-3.13-.12-.3-.52-1.48.12-3.09 0 0 .98-.31 3.2 1.2a11.16 11.16 0 0 1 5.83 0c2.23-1.51 3.2-1.2 3.2-1.2.65 1.61.24 2.79.12 3.09a4.5 4.5 0 0 1 1.2 3.13c0 4.49-2.73 5.47-5.33 5.76.42.36.79 1.07.79 2.16v3.19c0 .31.21.67.8.56a11.66 11.66 0 0 0 7.96-11.06C23.66 5.82 18.44.6 12 .6Z"/></svg> GitHub</a><a href="feed.xml"><svg class="icon rss" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="M4 4a16 16 0 0 1 16 16M4 11a9 9 0 0 1 9 9M6 19a1 1 0 1 1-2 0 1 1 0 1 1 2 0Z"/></svg> RSS</a><a class="icon-btn" aria-label="回到顶部" href="#top"><svg class="icon up" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="m5 11 7-7 7 7M12 4v16"/></svg></a></div>
 </div></footer>
+<dialog id="panorama" aria-label="欣赏背景">
+  <button type="button" data-close><svg class="icon close" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="M5 5l14 14M19 5 5 19"/></svg>返回页面</button>
+</dialog>
 <dialog id="search" aria-label="站内搜索">
   <div class="query"><svg class="icon search" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="M18.5 10.6a7.9 7.9 0 1 1-15.8 0 7.9 7.9 0 0 1 15.8 0ZM16.4 16.4 22 22"/></svg><input id="query" aria-label="搜索关键词" type="search" autocomplete="off" placeholder="搜索日志、图片和仓库…" autofocus><button type="button" class="icon-btn" data-close aria-label="关闭搜索"><svg class="icon close" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="M5 5l14 14M19 5 5 19"/></svg></button></div>
   <p id="match-count" role="status"></p>

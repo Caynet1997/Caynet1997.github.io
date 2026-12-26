@@ -70,6 +70,8 @@ const picker = `<details class="picker">
     ${Object.entries(skins).map(([id,title])=>`<button type="submit" name="skin" value="${id}" data-look="${id}">
       <span class="sample" aria-hidden="true"></span><span>${title}${icon('check')}</span>
     </button>`).join('\n')}
+    <button type="button" class="motion" hidden>${icon('pause')}${icon('play')}<span></span></button>
+    <button type="button" id="see-scene" aria-haspopup="dialog" hidden>${icon('expand')}欣赏背景</button>
   </form>
 </details>`
 
@@ -127,9 +129,12 @@ const appearance = (() => {
 <link rel="stylesheet" href="${base+siteCSS}">
 <link rel="stylesheet" href="${base+skinsCSS}">
 <script defer src="${base+siteJS}"></script>
-${file === 'index.html' ? `<script defer src="${scenesJS}"></script>` : ''}
+<script defer src="${base+scenesJS}"></script>
 </head>
-<body id="top" data-base="${base}">
+<body id="top" data-base="${base}" class="${file === 'index.html' ? 'front' : 'reading'}">
+<div class="world" aria-hidden="true">
+  <canvas id="sky"></canvas>
+</div>
 <a class="skip" href="#main">跳到正文</a>
 <header class="site-head">
   <div class="wrap toolbar">
@@ -152,6 +157,9 @@ ${content}
   <span>© 2026 Caynet</span>
   <div>${githubLink(github,icon('github')+' GitHub')}<a href="${base}feed.xml">${icon('rss')} RSS</a><a class="icon-btn" aria-label="回到顶部" href="#top">${icon('up')}</a></div>
 </div></footer>
+<dialog id="panorama" aria-label="欣赏背景">
+  <button type="button" data-close>${icon('close')}返回页面</button>
+</dialog>
 <dialog id="search" aria-label="站内搜索">
   <div class="query">${icon('search')}<input id="query" aria-label="搜索关键词" type="search" autocomplete="off" placeholder="搜索日志、图片和仓库…" autofocus><button type="button" class="icon-btn" data-close aria-label="关闭搜索">${icon('close')}</button></div>
   <p id="match-count" role="status"></p>
@@ -222,8 +230,6 @@ const titleBlock = (art,title,more='') => `<div class="page-head"><h1>${sprite(a
 
 write('assets/pad.svg', sprite('pad'))
 page('index.html',`<section class="hero">
-  <img class="scenery" src="${asset('cover')}" alt="${cover.alt}" width="2172" height="724" fetchpriority="high">
-  <canvas id="sky" aria-hidden="true"></canvas>
   <div class="wrap">
     <div class="hero-copy">
       <div class="lives">${sprite('heart').repeat(3)}</div>
@@ -239,7 +245,6 @@ page('index.html',`<section class="hero">
         <a class="btn glass" href="gallery.html">${icon('photo')}浏览画廊</a>
       </div>
     </div>
-    <button type="button" class="icon-btn motion" aria-label="暂停背景动画" hidden>${icon('pause')}${icon('play')}</button>
     ${viewerLink(cover,'',icon('expand'),'expand-cover icon-btn')}
   </div>
 </section>

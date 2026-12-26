@@ -1,4 +1,4 @@
-// Procedural hero artwork. Each scene is a single full-screen triangle.
+// One viewport-sized WebGL surface behind all content, independent of page length.
 ;(() => {
   'use strict'
   const common = `
@@ -6,6 +6,7 @@ precision highp float;
 uniform vec2 resolution;
 uniform float time;
 uniform float compact;
+uniform float gutter;
 const float PI=3.14159265;
 mat2 rotate(float a){float s=sin(a),c=cos(a);return mat2(c,s,-s,c);}
 float sat(float x){return clamp(x,0.,1.);}
@@ -34,7 +35,12 @@ float disc(float d,float r){
   return 1.-smoothstep(r-edge,r+edge,d);
 }
 vec2 scenePoint(float x){
+  if (gutter>0.) x=1.-.61*gutter;
   return vec2((gl_FragCoord.x-resolution.x*mix(x,.53,compact))/resolution.y,gl_FragCoord.y/resolution.y);
+}
+// Frame the subject independently of the sky, with room above for mobile copy.
+float subjectScale(float wide,float narrow,float maximum){
+  return min(maximum,mix(wide,narrow,compact)*resolution.x/resolution.y);
 }
 float stars(vec2 uv,float scale,float threshold){
   vec2 u=uv*scale, id=floor(u);
@@ -61,7 +67,8 @@ void main(){
     a+=light*(step(max(d.x,d.y),.023)+.4*exp(-length(d)*21.));
   }
   vec2 uv=gl_FragCoord.xy/resolution;
-  a*=.88*smoothstep(.12,.7,uv.x+compact*.45)*(1.-smoothstep(.74,.98,uv.y));
+  a*=.92*smoothstep(.04,.65,uv.x+compact*.45)*(1.-smoothstep(.74,.98,uv.y));
+  a+=compact*stars(p,60.,.85)*smoothstep(.58,.84,uv.y);
   gl_FragColor=vec4(1.,.88,.55,sat(a));
 }
 `,
@@ -82,15 +89,16 @@ vec3 moon(vec3 bg,vec2 q,float radius,vec3 sun){
   return mix(bg,surface,disc(d*radius,radius));
 }
 void main(){
-  vec2 p=scenePoint(.745)-vec2(0.,.51);
-  vec2 fog=p+vec2(.016*time,.004*time);
+  vec2 sky=scenePoint(.745)-vec2(0.,mix(.566,.465,compact));
+  vec2 p=sky/subjectScale(gutter>0.?min(.346,1.17*gutter):.346,.66,.83);
+  vec2 fog=sky*1.4+vec2(.016*time,.004*time);
   float clouds=fbm(fog*2.1+1.6*fbm(fog*3.4));
   float dust=fbm(fog*8.+clouds*1.7);
-  float lane=exp(-3.8*abs(p.y-.27*p.x-.58*(clouds-.5)));
+  float lane=exp(-3.5*abs(sky.y-.31*sky.x-.56*(clouds-.5)));
   vec3 col=vec3(.009,.022,.060)+vec3(.037,.055,.129)*clouds;
   col+=lane*mix(vec3(.07,.16,.41),vec3(.68,.35,.20),smoothstep(.37,.79,dust))*
     pow(sat(clouds*1.35),2.)*(dust+.2);
-  col+=vec3(.85,.91,1.)*(stars(p,62.,.82)*.85+stars(p+17.,167.,.91)*.42);
+  col+=vec3(.85,.91,1.)*(stars(sky,74.,.83)*.85+stars(sky+17.,183.,.92)*.42);
   vec2 s=rotate(-.31)*p/.328;
   float d=length(s);
   vec3 sun=normalize(vec3(-.67,.64,.32));
@@ -166,7 +174,10 @@ float bird(vec2 p,float t){
   return (1.-smoothstep(.01,.115,line))*(1.-smoothstep(.74,1.,h));
 }
 void main(){
-  vec2 p=scenePoint(.733);
+  vec2 p=scenePoint(.762);
+  float level=clamp(.765-.44*resolution.x/resolution.y,.40,.565);
+  vec2 subject=(p-vec2(0.,mix(.69,level,compact)))/subjectScale(gutter>0.?min(.49,2.2*gutter):.49,1.01,1.);
+  p.x*=mix(1.24,1.52,compact);
   vec2 uv=gl_FragCoord.xy/resolution;
   float x=p.x,y=p.y;
   float grit=hash(gl_FragCoord.xy)-.5;
@@ -175,7 +186,7 @@ void main(){
   vec3 col=base;
   vec3 pine=vec3(.045,.102,.102);
   vec3 ink=vec3(.085,.202,.211);
-  float sun=length(p-vec2(-.042,.723));
+  float sun=length(subject);
   col=mix(col,vec3(.825,.245,.136)+.09*paper,disc(sun+.0014*grit,.108));
   float mist=fbm(p*vec2(2.6,17.)+vec2(time*.039,3.));
   col=mix(col,base,sat((mist-.46)*2.3)*exp(-abs(y-.635)*16.));
@@ -191,7 +202,7 @@ void main(){
     float bank=smoothstep(.02,.51,abs(x+.11-.055*k));
     float center=.248+.087*bank+.49*h-.069*k;
     center+=.15*smoothstep(.08,.34,x);
-    center-=.26*(1.-left);
+    center-=.16*(1.-left)+.126*compact;
     float depth=center-y;
     float slope=h+.4*brush+.33*paper;
     float opacity=(.22+.14*k)*smoothstep(.0,.5,y+.08);
@@ -219,10 +230,10 @@ void main(){
   // Small flight of swifts above the mist.
   for(int j=0;j<6;j++){
     float k=float(j);
-    vec2 pos=vec2(-.379+k*.037+.06*sin(time*.13),.733+sin(2.4*k)*.026+.062*abs(k-2.)/3.+.013*sin(time*.29+k));
-    col=mix(col,pine,bird((p-pos)/(.012+.004*cos(k)),time*2.+k*3.)*.96);
+    vec2 pos=vec2(-.379+k*.037+.048*sin(time*.13),.032+sin(2.4*k)*.026+.062*abs(k-2.)/3.+.013*sin(time*.29+k));
+    col=mix(col,pine,bird((subject-pos)/(.012+.004*cos(k)),time*2.+k*3.)*.96);
   }
-  col=mix(base,col,mix(smoothstep(.18,.595,uv.x),1.,compact));
+  col=mix(base,col,mix(smoothstep(.1,.61,uv.x),1.,max(compact,1.-smoothstep(.23,.59,y))));
   col+=.041*grit+.017*(noise(p*205.)-.44);
   gl_FragColor=vec4(col,1.);
 }
@@ -239,7 +250,10 @@ float ridge(float x,float seed){
 }
 float line(float d,float w){return 1.-smoothstep(w,w+1.1/resolution.y,abs(d));}
 void main(){
-  vec2 p=scenePoint(.729);
+  vec2 p=scenePoint(.748);
+  p.y-=mix(.409,.34,compact);
+  p/=subjectScale(gutter>0.?min(.49,1.64*gutter):.49,.68,.96);
+  p.y+=.312;
   float x=p.x,y=p.y;
   const float floorY=.312;
   vec2 q=p-vec2(0.,.57);
@@ -347,12 +361,14 @@ void main(){
         throw Error(reason)
       }
       const uniform=name=>gl.getUniformLocation(p,name)
-      compiled.set(id,{p,resolution:uniform('resolution'),time:uniform('time'),compact:uniform('compact')})
+      compiled.set(id,{p,resolution:uniform('resolution'),time:uniform('time'),compact:uniform('compact'),gutter:uniform('gutter')})
     }
     program=compiled.get(id)
     gl.useProgram(program.p)
     return true
   }
+  const article = document.querySelector('.inside')
+  const panorama = document.querySelector('#panorama')
   function size() {
     const {width,height}=canvas.getBoundingClientRect()
     if (!width || !height) return
@@ -362,9 +378,13 @@ void main(){
     gl.viewport(0,0,w,h)
     gl.uniform2f(program.resolution,w,h)
     gl.uniform1f(program.compact,matchMedia('(max-width: 610px)').matches?1:0)
+    // On wider reading layouts, frame the focal point beside the text.
+    const side = article && !panorama?.open ? (width-article.offsetWidth)/2 : 0
+    gl.uniform1f(program.gutter,side>=112 ? side/width : 0)
   }
   function draw(now) {
-    if (!last || now-last>=39) {
+    const interval = article && !panorama?.open ? 79 : 39
+    if (!last || now-last>=interval) {
       if(last) elapsed+=Math.min(now-last,120)/1000
       gl.uniform1f(program.time,elapsed)
       gl.drawArrays(gl.TRIANGLES,0,3)
@@ -378,7 +398,8 @@ void main(){
     frame=last=0
     const id=root.dataset.skin || 'pixel'
     if(drawn!==id || lost) canvas.style.visibility='hidden'
-    if(!visible || document.hidden || lost || root.dataset.motion!=='on') return
+    if (!visible || document.hidden || lost || root.dataset.motion!=='on' ||
+        document.querySelector('#viewer[open],#search[open]')) return
     try {
       if (!prepare(id)) {
         root.dataset.graphics='static'
@@ -412,8 +433,15 @@ void main(){
       refresh()
     }).observe(container)
   }
-  if ('ResizeObserver' in window) new ResizeObserver(refresh).observe(container)
+  if ('ResizeObserver' in window) new ResizeObserver(() => {
+    if (root.dataset.motion!=='on') canvas.style.visibility='hidden'
+    refresh()
+  }).observe(container)
   else window.addEventListener('resize',refresh)
+  const dialogs = new MutationObserver(refresh)
+  for (const dialog of document.querySelectorAll('dialog')) {
+    dialogs.observe(dialog,{attributes:true,attributeFilter:['open']})
+  }
   window.addEventListener('devlog:scene',refresh)
   document.addEventListener('visibilitychange',refresh)
   refresh()
