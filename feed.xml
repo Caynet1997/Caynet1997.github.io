@@ -2,6 +2,8 @@
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel>
 <title>Caynet's Devlog</title><link>https://caynet1997.github.io/</link><description>记录游戏开发、实时渲染与引擎工具的探索。</description><language>zh-CN</language>
 <atom:link href="https://caynet1997.github.io/feed.xml" rel="self" type="application/rss+xml"/>
+<item><title>《ORELIGHT》货舱还剩 2 L 就满了？</title><link>https://caynet1997.github.io/posts/bevy-orelight.html</link><guid>https://caynet1997.github.io/posts/bevy-orelight.html</guid>
+<pubDate>Fri, 25 Dec 2026 16:00:00 GMT</pubDate><description>用 Rust 和 Bevy 做的 2D 太空沙盒已能试玩「矿带巡航」。切断细桥，采够 10 kg 就走，还是多留一会儿，冒险带走整舱矿石？</description></item>
 <item><title>《星线防线》造舰工坊里的拆梁实验</title><link>https://caynet1997.github.io/posts/godot-shipyard.html</link><guid>https://caynet1997.github.io/posts/godot-shipyard.html</guid>
 <pubDate>Fri, 25 Dec 2026 16:00:00 GMT</pubDate><description>只拆掉上翼的一根支撑梁，甲板上的五个模块却一起消失了。切换实机画面，看看工坊如何判断哪些设备还能留在船上。</description></item>
 <item><title>在 Flax Engine 中实现交互式水面</title><link>https://caynet1997.github.io/posts/cascaded-water.html</link><guid>https://caynet1997.github.io/posts/cascaded-water.html</guid>

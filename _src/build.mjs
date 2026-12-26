@@ -13,7 +13,7 @@ const allRepos = github + '?tab=repositories'
 const githubLink = (href, body, cls = '') => `<a class="${cls}" href="${href}" target="_blank" rel="noopener noreferrer">${body}</a>`
 const postPath = p => 'posts/' + p.slug + '.html'
 const photoPath = i => 'gallery.html#' + i.id
-const categories = {'图形渲染':'mint','工具开发':'violet','程序化建模':'amber','Godot':'sky'}
+const categories = {'图形渲染':'mint','工具开发':'violet','程序化建模':'amber','Godot':'sky','Bevy':'amber'}
 const posts = readdirSync('_src/posts').filter(file => file.endsWith('.md')).map(file => {
   const [metadata, ...blocks] = readFileSync('_src/posts/' + file, 'utf8').trim().split(/\r?\n\s*\r?\n/)
   const post = {slug:file.slice(0,-3), blocks}
@@ -204,7 +204,7 @@ page('index.html',`<section class="hero">
     </section>
   </div>
   <section class="showcase">${heading('photo','作品画廊','gallery.html','全部图片')}
-    <div class="photos">${['shipyard-frame','lab','bay'].map(imgById).map(photo).join('')}</div>
+    <div class="photos">${['orelight-split','shipyard-frame','bay'].map(imgById).map(photo).join('')}</div>
   </section>
 </div>`)
 

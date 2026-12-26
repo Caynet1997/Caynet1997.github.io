@@ -30,6 +30,7 @@ export const repositories = [
 // Each gallery image links to either a public repo or a published note.
 // The image id is the filename in assets/images, without .webp.
 export const images = [
+  { id: 'orelight-mine', title: '矿带巡航 · 装入 10 kg', post: 'bevy-orelight', alt: '工业舰停在矿体 A 左侧，绿色采矿束击中矿脉，货舱已装入 10 kg' },
   { id: 'shipyard', title: '造舰工坊 · 隼翼护卫舰', post: 'godot-shipyard', alt: '工坊中的隼翼护卫舰，五个模块安装在中央甲板上' },
   { id: 'water', title: '浮标与涟漪', repo: 'MirrorBay', alt: '湖面泛起波纹，灯塔的倒影在浮标旁扭曲' },
   { id: 'loop', title: 'Alpine Loop 环岛铁路', repo: 'Flax_Engine_Spline_Toolkit', alt: '红白列车驶过山脚下的环岛高架桥' },
@@ -45,7 +46,15 @@ export const images = [
   { id: 'shipyard-open', title: '拆梁后 · 闭环断开', post: 'godot-shipyard', alt: '上翼出现缺口，甲板消失，五个失去支撑的模块被卸下' },
   { id: 'shipyard-undo', title: '撤销后 · 挂载恢复', post: 'godot-shipyard', alt: '撤销拆梁后，支撑梁、中央甲板与五个挂载同时恢复' },
   { id: 'shipyard-trial', title: '破盾演练 · 正面交火', post: 'godot-shipyard', alt: '演练进行到第 3.10 秒，隼翼对重型靶站开火' },
-  { id: 'shipyard-result', title: '破盾演练 · 目标达成', post: 'godot-shipyard', alt: '第 13.77 秒击毁靶站，隼翼拦截五枚鱼雷，耐久保持在 231' }
+  { id: 'shipyard-result', title: '破盾演练 · 目标达成', post: 'godot-shipyard', alt: '第 13.77 秒击毁靶站，隼翼拦截五枚鱼雷，耐久保持在 231' },
+  { id: 'orelight-hull', title: '几何实验室 · 巡测舰', post: 'bevy-orelight', alt: 'V1 几何实验室中一条橙色射线穿过巡测舰，右侧列出 3197 个占用格和一个连通区域' },
+  { id: 'orelight-split', title: '动态破坏 · 旋转切割', post: 'bevy-orelight', alt: 'V2 动态破坏实验室里，旋转的巡测舰从中部断开，舰首与舰尾分别运动' },
+  { id: 'orelight-start', title: '矿带巡航 · 40 m 外的靶体', post: 'bevy-orelight', alt: '空载工业舰对准靶体中央的细桥，橙色标记显示距离 40 m' },
+  { id: 'orelight-cut', title: '切割激光 · 细桥断开', post: 'bevy-orelight', alt: '橙色切割激光穿过靶体中间的连接处，任务切换到采矿装载' },
+  { id: 'orelight-stats', title: '满舱 · 还剩 2 L', post: 'bevy-orelight', alt: '右下角显示矿石达到 20 kg 上限、占用 4 L，右上角展开了 F3 性能统计' },
+  { id: 'orelight-engage', title: '遭遇 · 巡逻舰开火', post: 'bevy-orelight', alt: '巡逻舰从矿体右上方开火，红色激光击中满载的工业舰' },
+  { id: 'orelight-escape', title: '脱离 · 带走 20 kg 矿石', post: 'bevy-orelight', alt: '任务完成后工业舰仍在滑行，船体剩下 138 格，货舱中的 20 kg 矿石全部保留' },
+  { id: 'orelight-disabled', title: '失能 · 核心损毁', post: 'bevy-orelight', alt: '另一局停在原地的工业舰失去控制核心，矿体旁只剩下一截船体' }
 ]
 
 export const cover = { id: 'cover', title: '黄昏列车', alt: '像素插画，一只系着青色围巾的黑猫在湖边看列车驶向夕阳' }

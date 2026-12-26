@@ -2,7 +2,7 @@
 
 [游戏开发日志](https://caynet1997.github.io/) · [作品画廊](https://caynet1997.github.io/gallery.html) · [代码仓库](https://caynet1997.github.io/repositories.html) · [RSS](https://caynet1997.github.io/feed.xml)
 
-这里记录 Godot 游戏原型和 Flax Engine 开发实验，包括模块化造舰、交互水面、平面反射和样条工具。
+这里记录 Bevy、Godot 和 Flax Engine 的游戏开发实验，包括像素破坏、太空采矿、模块化造舰、交互水面、平面反射和样条工具。
 
 ## 写一篇日志
 
@@ -36,4 +36,4 @@
 
 ## 画面来源
 
-首页像素插画《黄昏列车》由 AI 生成。画廊使用[《星线防线》造舰工坊](https://caynet1997.github.io/posts/godot-shipyard.html)、[MirrorBay](https://github.com/Caynet1997/MirrorBay)、[Flax Spline Toolkit](https://github.com/Caynet1997/Flax_Engine_Spline_Toolkit) 和 [SplineMesh](https://github.com/Caynet1997/SplineMesh) 的运行截图，已转为 WebP。
+首页像素插画《黄昏列车》由 AI 生成。画廊使用[《ORELIGHT》矿带巡航](https://caynet1997.github.io/posts/bevy-orelight.html)、[《星线防线》造舰工坊](https://caynet1997.github.io/posts/godot-shipyard.html)、[MirrorBay](https://github.com/Caynet1997/MirrorBay)、[Flax Spline Toolkit](https://github.com/Caynet1997/Flax_Engine_Spline_Toolkit) 和 [SplineMesh](https://github.com/Caynet1997/SplineMesh) 的运行截图，已转为 WebP。
