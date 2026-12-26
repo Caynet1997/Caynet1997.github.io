@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-skin="pixel">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -13,21 +13,59 @@
 <meta property="og:url" content="https://caynet1997.github.io/about.html">
 <link rel="icon" href="assets/pad.svg" type="image/svg+xml">
 <link rel="alternate" type="application/rss+xml" title="Caynet's Devlog" href="feed.xml">
-<script>try{if(localStorage.getItem('devlog-theme')==='light')document.documentElement.dataset.theme='light'}catch{}</script>
+<script>
+// Apply preferences before the first paint, including direct theme links.
+const appearance = (() => {
+  const state = document.documentElement.dataset
+  const ids = ["pixel","orbit","ink","neon"]
+  const saved = key => { try { return localStorage.getItem('devlog-'+key) } catch {} }
+  const save = (key,value) => { try { localStorage.setItem('devlog-'+key,value) } catch {} }
+  const modeKey = () => state.skin === 'pixel' ? 'theme' : 'theme-'+state.skin
+  function select(id) {
+    state.skin = ids.includes(id) ? id : 'pixel'
+    state.theme = saved(modeKey()) || (state.skin === 'ink' ? 'light' : 'dark')
+  }
+  const linked = new URLSearchParams(location.search).get('skin')
+  if (ids.includes(linked)) save('skin',linked)
+  select(ids.includes(linked) ? linked : saved('skin'))
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)')
+  state.motion = saved('motion') || (reduce.matches ? 'off' : 'on')
+  return {select,save,modeKey,reduce}
+})()
+</script>
 <link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/skins.css">
 <script defer src="assets/site.js"></script>
+
 </head>
 <body id="top" data-base="">
 <a class="skip" href="#main">跳到正文</a>
 <header class="site-head">
   <div class="wrap toolbar">
-    <a class="brand" href="index.html" aria-label="Caynet 首页"><svg class="pixel pad" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 14" aria-hidden="true" shape-rendering="crispEdges"><path fill="#f2fbff" d="M4 1h3v1H4ZM17 1h3v1H17ZM3 2h2v1H3Z"/><path fill="#102039" d="M6 3h2v1H6ZM5 4h4v1H5ZM18 4h2v1H18ZM3 5h8v1H3ZM18 5h2v1H18ZM3 6h8v1H3ZM15 6h2v1H15ZM5 7h4v1H5ZM15 7h2v1H15ZM6 8h2v1H6Z"/><path fill="#5de4c5" d="M3 0h4v1H3ZM17 0h4v1H17ZM2 1h2v1H2ZM7 1h10v1H7ZM20 1h2v1H20ZM2 2h1v1H2ZM5 2h16v1H5ZM1 3h5v1H1ZM8 3h14v1H8ZM1 4h4v1H1ZM9 4h9v1H9ZM20 4h2v1H20ZM1 5h2v1H1ZM11 5h6v1H11ZM20 5h2v1H20ZM0 6h3v1H0ZM11 6h4v1H11ZM17 6h6v1H17ZM0 7h5v1H0ZM9 7h5v1H9ZM17 7h6v1H17ZM0 8h3v1H0ZM4 8h2v1H4ZM8 8h13v1H8ZM22 8h1v1H22ZM0 9h21v1H0ZM22 9h1v1H22ZM0 10h6v1H0ZM18 10h5v1H18ZM0 11h5v1H0ZM19 11h4v1H19ZM0 12h4v1H0ZM20 12h3v1H20Z"/><path fill="#289d9e" d="M21 2h1v1H21ZM22 3h1v1H22ZM22 4h1v1H22ZM22 5h1v1H22ZM23 6h1v1H23ZM23 7h1v1H23ZM3 8h1v1H3ZM21 8h1v1H21ZM23 8h1v1H23ZM21 9h1v1H21ZM23 9h1v1H23ZM6 10h12v1H6ZM23 10h1v1H23ZM5 11h1v1H5ZM18 11h1v1H18ZM23 11h1v1H23ZM4 12h1v1H4ZM19 12h1v1H19ZM23 12h1v1H23ZM1 13h3v1H1ZM20 13h3v1H20Z"/><path fill="#d9c8ff" d="M17 5h1v1H17ZM14 7h1v1H14Z"/></svg><span class="sr">Caynet</span><svg class="lettering" viewBox="0 0 49.5 13" fill="currentColor" aria-hidden="true"><path d="M1 0h6v1H1ZM0 1h8v1H0ZM0 2h2v1H0ZM6 2h2v1H6ZM0 3h2v1H0ZM0 4h2v1H0ZM0 5h2v1H0ZM0 6h2v1H0ZM0 7h2v1H0ZM6 7h2v1H6ZM0 8h8v1H0ZM1 9h6v1H1ZM10.5 3h5v1H10.5ZM10.5 4h6v1H10.5ZM14.5 5h2v1H14.5ZM10.5 6h6v1H10.5ZM9.5 7h2v1H9.5ZM14.5 7h2v1H14.5ZM9.5 8h7v1H9.5ZM10.5 9h3v1H10.5ZM14.5 9h2v1H14.5ZM18 3h2v1H18ZM23 3h2v1H23ZM18 4h2v1H18ZM23 4h2v1H23ZM18 5h2v1H18ZM23 5h2v1H23ZM18 6h2v1H18ZM23 6h2v1H23ZM18 7h2v1H18ZM23 7h2v1H23ZM18 8h7v1H18ZM19 9h6v1H19ZM23 10h2v1H23ZM18 11h6v1H18ZM18 12h5v1H18ZM26.5 3h2v1H26.5ZM29.5 3h3v1H29.5ZM26.5 4h7v1H26.5ZM26.5 5h3v1H26.5ZM31.5 5h2v1H31.5ZM26.5 6h2v1H26.5ZM31.5 6h2v1H31.5ZM26.5 7h2v1H26.5ZM31.5 7h2v1H31.5ZM26.5 8h2v1H26.5ZM31.5 8h2v1H31.5ZM26.5 9h2v1H26.5ZM31.5 9h2v1H31.5ZM36 3h5v1H36ZM35 4h7v1H35ZM35 5h2v1H35ZM40 5h2v1H40ZM35 6h7v1H35ZM35 7h2v1H35ZM35 8h6v1H35ZM36 9h5v1H36ZM44.5 1h2v1H44.5ZM44.5 2h2v1H44.5ZM43.5 3h6v1H43.5ZM43.5 4h6v1H43.5ZM44.5 5h2v1H44.5ZM44.5 6h2v1H44.5ZM44.5 7h2v1H44.5ZM44.5 8h5v1H44.5ZM45.5 9h4v1H45.5Z"/></svg></a>
+    <a class="brand" href="index.html" aria-label="Caynet 首页"><svg class="pixel pad" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 14" aria-hidden="true" shape-rendering="crispEdges"><path fill="#f2fbff" d="M4 1h3v1H4ZM17 1h3v1H17ZM3 2h2v1H3Z"/><path fill="#102039" d="M6 3h2v1H6ZM5 4h4v1H5ZM18 4h2v1H18ZM3 5h8v1H3ZM18 5h2v1H18ZM3 6h8v1H3ZM15 6h2v1H15ZM5 7h4v1H5ZM15 7h2v1H15ZM6 8h2v1H6Z"/><path fill="#5de4c5" d="M3 0h4v1H3ZM17 0h4v1H17ZM2 1h2v1H2ZM7 1h10v1H7ZM20 1h2v1H20ZM2 2h1v1H2ZM5 2h16v1H5ZM1 3h5v1H1ZM8 3h14v1H8ZM1 4h4v1H1ZM9 4h9v1H9ZM20 4h2v1H20ZM1 5h2v1H1ZM11 5h6v1H11ZM20 5h2v1H20ZM0 6h3v1H0ZM11 6h4v1H11ZM17 6h6v1H17ZM0 7h5v1H0ZM9 7h5v1H9ZM17 7h6v1H17ZM0 8h3v1H0ZM4 8h2v1H4ZM8 8h13v1H8ZM22 8h1v1H22ZM0 9h21v1H0ZM22 9h1v1H22ZM0 10h6v1H0ZM18 10h5v1H18ZM0 11h5v1H0ZM19 11h4v1H19ZM0 12h4v1H0ZM20 12h3v1H20Z"/><path fill="#289d9e" d="M21 2h1v1H21ZM22 3h1v1H22ZM22 4h1v1H22ZM22 5h1v1H22ZM23 6h1v1H23ZM23 7h1v1H23ZM3 8h1v1H3ZM21 8h1v1H21ZM23 8h1v1H23ZM21 9h1v1H21ZM23 9h1v1H23ZM6 10h12v1H6ZM23 10h1v1H23ZM5 11h1v1H5ZM18 11h1v1H18ZM23 11h1v1H23ZM4 12h1v1H4ZM19 12h1v1H19ZM23 12h1v1H23ZM1 13h3v1H1ZM20 13h3v1H20Z"/><path fill="#d9c8ff" d="M17 5h1v1H17ZM14 7h1v1H14Z"/></svg><svg class="icon planet" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="M19 12a7 7 0 1 1-14 0 7 7 0 1 1 14 0ZM5 12c-7 5-3 7 8 2S25 5 18 7.5"/></svg><span class="sr">Caynet</span><svg class="lettering" viewBox="0 0 49.5 13" fill="currentColor" aria-hidden="true"><path d="M1 0h6v1H1ZM0 1h8v1H0ZM0 2h2v1H0ZM6 2h2v1H6ZM0 3h2v1H0ZM0 4h2v1H0ZM0 5h2v1H0ZM0 6h2v1H0ZM0 7h2v1H0ZM6 7h2v1H6ZM0 8h8v1H0ZM1 9h6v1H1ZM10.5 3h5v1H10.5ZM10.5 4h6v1H10.5ZM14.5 5h2v1H14.5ZM10.5 6h6v1H10.5ZM9.5 7h2v1H9.5ZM14.5 7h2v1H14.5ZM9.5 8h7v1H9.5ZM10.5 9h3v1H10.5ZM14.5 9h2v1H14.5ZM18 3h2v1H18ZM23 3h2v1H23ZM18 4h2v1H18ZM23 4h2v1H23ZM18 5h2v1H18ZM23 5h2v1H23ZM18 6h2v1H18ZM23 6h2v1H23ZM18 7h2v1H18ZM23 7h2v1H23ZM18 8h7v1H18ZM19 9h6v1H19ZM23 10h2v1H23ZM18 11h6v1H18ZM18 12h5v1H18ZM26.5 3h2v1H26.5ZM29.5 3h3v1H29.5ZM26.5 4h7v1H26.5ZM26.5 5h3v1H26.5ZM31.5 5h2v1H31.5ZM26.5 6h2v1H26.5ZM31.5 6h2v1H31.5ZM26.5 7h2v1H26.5ZM31.5 7h2v1H31.5ZM26.5 8h2v1H26.5ZM31.5 8h2v1H31.5ZM26.5 9h2v1H26.5ZM31.5 9h2v1H31.5ZM36 3h5v1H36ZM35 4h7v1H35ZM35 5h2v1H35ZM40 5h2v1H40ZM35 6h7v1H35ZM35 7h2v1H35ZM35 8h6v1H35ZM36 9h5v1H36ZM44.5 1h2v1H44.5ZM44.5 2h2v1H44.5ZM43.5 3h6v1H43.5ZM43.5 4h6v1H43.5ZM44.5 5h2v1H44.5ZM44.5 6h2v1H44.5ZM44.5 7h2v1H44.5ZM44.5 8h5v1H44.5ZM45.5 9h4v1H45.5Z"/></svg></a>
     <nav aria-label="网站导航" id="nav"><a href="index.html">首页</a>
 <a href="blog.html">开发日志</a>
 <a href="gallery.html">画廊</a>
 <a href="repositories.html">仓库</a>
 <a href="about.html" aria-current="page">关于我</a></nav>
     <div class="tools">
+      <div class="picker">
+  <button type="button" id="choose-skin" aria-controls="skins" aria-expanded="false"><svg class="icon palette" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="M12 2a10 10 0 1 0 0 20c3 0 3-2 2-3.5-1-1.6.5-3.5 2-3.5h2c6 0 5-13-6-13ZM6.7 12h.2M9 7.5h.2M14.2 6.9h.2M18 10h.2"/></svg><span>主题</span></button>
+  <div id="skins" role="group" aria-label="选择主题" hidden>
+    <button type="button" data-look="pixel" aria-pressed="false">
+      <span class="sample" aria-hidden="true"></span><span>像素黄昏<svg class="icon check" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="m4 12 5 5 11-11"/></svg></span>
+    </button>
+<button type="button" data-look="orbit" aria-pressed="false">
+      <span class="sample" aria-hidden="true"></span><span>星环远航<svg class="icon check" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="m4 12 5 5 11-11"/></svg></span>
+    </button>
+<button type="button" data-look="ink" aria-pressed="false">
+      <span class="sample" aria-hidden="true"></span><span>水墨群山<svg class="icon check" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="m4 12 5 5 11-11"/></svg></span>
+    </button>
+<button type="button" data-look="neon" aria-pressed="false">
+      <span class="sample" aria-hidden="true"></span><span>霓虹公路<svg class="icon check" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="m4 12 5 5 11-11"/></svg></span>
+    </button>
+  </div>
+</div>
       <button type="button" class="icon-btn" data-search aria-label="搜索" title="搜索 (/)"><svg class="icon search" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="M18.5 10.6a7.9 7.9 0 1 1-15.8 0 7.9 7.9 0 0 1 15.8 0ZM16.4 16.4 22 22"/></svg></button>
       <button type="button" class="icon-btn" data-theme-button aria-label="切换到浅色模式"><svg class="icon sun" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0ZM12 1v2m0 18v2M1 12h2m18 0h2M4.2 4.2l1.5 1.5m12.6 12.6 1.5 1.5M4.2 19.8l1.5-1.5M18.3 5.7l1.5-1.5"/></svg><svg class="icon moon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="M20.8 14A9.2 9.2 0 0 1 10 3.2 9.1 9.1 0 1 0 20.8 14Z"/></svg></button>
       <span class="divider"></span>
@@ -42,7 +80,7 @@
   <h1>你好，我是 Caynet</h1>
   <div class="prose">
     <p>我用 Flax Engine、C# 和 HLSL 做游戏开发实验。这里放了运行中的画面、实现思路，以及能直接打开的工程源码。</p>
-    <p>如果你从首页的灯塔找到这里，可以先看看 <a href="posts/planar-reflection.html">MirrorBay 的平面反射</a>。如果你更好奇桥上的列车，那就从 <a href="posts/alpine-loop.html">Alpine Loop 的环岛铁路</a> 开始。</p>
+    <p>如果你对上图的灯塔感兴趣，可以先看看 <a href="posts/planar-reflection.html">MirrorBay 的平面反射</a>。如果你更好奇桥上的列车，那就从 <a href="posts/alpine-loop.html">Alpine Loop 的环岛铁路</a> 开始。</p>
     <p>想聊实现细节或反馈问题，欢迎到<a href="repositories.html">对应的项目仓库</a>提 Issue。也可以通过 RSS 订阅开发日志。</p>
   </div>
   <div class="actions"><a class="btn primary" href="https://github.com/Caynet1997" target="_blank" rel="noopener noreferrer"><svg class="icon github" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12 .6C5.55.6.34 5.82.34 12.26a11.66 11.66 0 0 0 7.97 11.06c.58.1.8-.25.8-.56v-2.18c-3.24.7-3.93-1.37-3.93-1.37-.53-1.35-1.3-1.7-1.3-1.7-1.06-.72.08-.7.08-.7 1.17.08 1.79 1.2 1.79 1.2 1.04 1.79 2.73 1.27 3.4.97.1-.76.4-1.27.74-1.56-2.59-.3-5.31-1.3-5.31-5.77 0-1.27.45-2.31 1.2-3.13-.12-.3-.52-1.48.12-3.09 0 0 .98-.31 3.2 1.2a11.16 11.16 0 0 1 5.83 0c2.23-1.51 3.2-1.2 3.2-1.2.65 1.61.24 2.79.12 3.09a4.5 4.5 0 0 1 1.2 3.13c0 4.49-2.73 5.47-5.33 5.76.42.36.79 1.07.79 2.16v3.19c0 .31.21.67.8.56a11.66 11.66 0 0 0 7.96-11.06C23.66 5.82 18.44.6 12 .6Z"/></svg> @Caynet1997</a><a class="btn" href="feed.xml"><svg class="icon rss" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="M4 4a16 16 0 0 1 16 16M4 11a9 9 0 0 1 9 9M6 19a1 1 0 1 1-2 0 1 1 0 1 1 2 0Z"/></svg>订阅 RSS</a></div>

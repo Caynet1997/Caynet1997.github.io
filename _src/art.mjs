@@ -95,6 +95,11 @@ export function sprite(key) {
 }
 
 const strokes = {
+  palette:'M12 2a10 10 0 1 0 0 20c3 0 3-2 2-3.5-1-1.6.5-3.5 2-3.5h2c6 0 5-13-6-13ZM6.7 12h.2M9 7.5h.2M14.2 6.9h.2M18 10h.2',
+  check:'m4 12 5 5 11-11',
+  pause:'M8 5v14M16 5v14',
+  play:'M6 4l13 8-13 8Z',
+  planet:'M19 12a7 7 0 1 1-14 0 7 7 0 1 1 14 0ZM5 12c-7 5-3 7 8 2S25 5 18 7.5',
   right:'M4 12h16m-7-7 7 7-7 7',
   left:'M20 12H4m7 7-7-7 7-7',
   outside:'M5 19 19 5M6 5h13v13',

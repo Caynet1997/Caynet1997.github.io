@@ -61,6 +61,16 @@ const searchIndex = [
   ...images.map(i=>['图片',i.title,photoPath(i),[i.alt,galleryGroups.get(i.post || i.repo),galleryNotes.get(i.post)?.category].join(' ')])
 ]
 
+const skins = {pixel:'像素黄昏', orbit:'星环远航', ink:'水墨群山', neon:'霓虹公路'}
+const picker = `<div class="picker">
+  <button type="button" id="choose-skin" aria-controls="skins" aria-expanded="false">${icon('palette')}<span>主题</span></button>
+  <div id="skins" role="group" aria-label="选择主题" hidden>
+    ${Object.entries(skins).map(([id,title])=>`<button type="button" data-look="${id}" aria-pressed="false">
+      <span class="sample" aria-hidden="true"></span><span>${title}${icon('check')}</span>
+    </button>`).join('\n')}
+  </div>
+</div>`
+
 const pages = []
 function page(file, content, {title='', summary=intro, image='cover', current=file} = {}) {
   const base = file.includes('/') ? '../' : ''
@@ -70,7 +80,7 @@ function page(file, content, {title='', summary=intro, image='cover', current=fi
   const nav = Object.entries(menu).map(([path,label]) =>
     `<a href="${base+path}"${path===current?' aria-current="page"':''}>${label}</a>`).join('\n')
   write(file, `<!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-skin="pixel">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -84,17 +94,39 @@ function page(file, content, {title='', summary=intro, image='cover', current=fi
 <meta property="og:url" content="${link}">
 <link rel="icon" href="${base}assets/pad.svg" type="image/svg+xml">
 <link rel="alternate" type="application/rss+xml" title="${name}" href="${base}feed.xml">
-<script>try{if(localStorage.getItem('devlog-theme')==='light')document.documentElement.dataset.theme='light'}catch{}</script>
+<script>
+// Apply preferences before the first paint, including direct theme links.
+const appearance = (() => {
+  const state = document.documentElement.dataset
+  const ids = ${JSON.stringify(Object.keys(skins))}
+  const saved = key => { try { return localStorage.getItem('devlog-'+key) } catch {} }
+  const save = (key,value) => { try { localStorage.setItem('devlog-'+key,value) } catch {} }
+  const modeKey = () => state.skin === 'pixel' ? 'theme' : 'theme-'+state.skin
+  function select(id) {
+    state.skin = ids.includes(id) ? id : 'pixel'
+    state.theme = saved(modeKey()) || (state.skin === 'ink' ? 'light' : 'dark')
+  }
+  const linked = new URLSearchParams(location.search).get('skin')
+  if (ids.includes(linked)) save('skin',linked)
+  select(ids.includes(linked) ? linked : saved('skin'))
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)')
+  state.motion = saved('motion') || (reduce.matches ? 'off' : 'on')
+  return {select,save,modeKey,reduce}
+})()
+</script>
 <link rel="stylesheet" href="${base}assets/site.css">
+<link rel="stylesheet" href="${base}assets/skins.css">
 <script defer src="${base}assets/site.js"></script>
+${file === 'index.html' ? '<script defer src="assets/scenes.js"></script>' : ''}
 </head>
 <body id="top" data-base="${base}">
 <a class="skip" href="#main">跳到正文</a>
 <header class="site-head">
   <div class="wrap toolbar">
-    <a class="brand" href="${base}index.html" aria-label="Caynet 首页">${sprite('pad')}${lettering('Caynet')}</a>
+    <a class="brand" href="${base}index.html" aria-label="Caynet 首页">${sprite('pad')}${icon('planet')}${lettering('Caynet')}</a>
     <nav aria-label="网站导航" id="nav">${nav}</nav>
     <div class="tools">
+      ${picker}
       <button type="button" class="icon-btn" data-search aria-label="搜索" title="搜索 (/)">${icon('search')}</button>
       <button type="button" class="icon-btn" data-theme-button aria-label="切换到浅色模式">${icon('sun')}${icon('moon')}</button>
       <span class="divider"></span>
@@ -181,9 +213,15 @@ const titleBlock = (art,title,more='') => `<div class="page-head"><h1>${sprite(a
 write('assets/pad.svg', sprite('pad'))
 page('index.html',`<section class="hero">
   <img class="scenery" src="${asset('cover')}" alt="${cover.alt}" width="2172" height="724" fetchpriority="high">
+  <canvas id="sky" aria-hidden="true"></canvas>
   <div class="wrap">
     <div class="hero-copy">
       <div class="lives">${sprite('heart').repeat(3)}</div>
+      <div class="scene-caption" aria-hidden="true">
+        <span class="orbit-label">Orbital journal</span>
+        <span class="ink-label">游戏开发手记</span>
+        <span class="neon-label">Game dev</span>
+      </div>
       <h1>${lettering(name,true)}</h1>
       <p>${intro}</p>
       <div class="actions">
@@ -191,6 +229,7 @@ page('index.html',`<section class="hero">
         <a class="btn glass" href="gallery.html">${icon('photo')}浏览画廊</a>
       </div>
     </div>
+    <button type="button" class="icon-btn motion" aria-label="暂停背景动画" hidden>${icon('pause')}${icon('play')}</button>
     ${viewerLink(cover,'',icon('expand'),'expand-cover icon-btn')}
   </div>
 </section>
@@ -240,7 +279,7 @@ page('about.html',`<article class="wrap inside article">
   <h1>你好，我是 Caynet</h1>
   <div class="prose">
     <p>我用 Flax Engine、C# 和 HLSL 做游戏开发实验。这里放了运行中的画面、实现思路，以及能直接打开的工程源码。</p>
-    <p>如果你从首页的灯塔找到这里，可以先看看 <a href="posts/planar-reflection.html">MirrorBay 的平面反射</a>。如果你更好奇桥上的列车，那就从 <a href="posts/alpine-loop.html">Alpine Loop 的环岛铁路</a> 开始。</p>
+    <p>如果你对上图的灯塔感兴趣，可以先看看 <a href="posts/planar-reflection.html">MirrorBay 的平面反射</a>。如果你更好奇桥上的列车，那就从 <a href="posts/alpine-loop.html">Alpine Loop 的环岛铁路</a> 开始。</p>
     <p>想聊实现细节或反馈问题，欢迎到<a href="repositories.html">对应的项目仓库</a>提 Issue。也可以通过 RSS 订阅开发日志。</p>
   </div>
   <div class="actions">${githubLink(github,icon('github')+' @Caynet1997','btn primary')}<a class="btn" href="feed.xml">${icon('rss')}订阅 RSS</a></div>

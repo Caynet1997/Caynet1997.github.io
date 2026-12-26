@@ -4,6 +4,12 @@
 
 这里记录 Bevy、Godot 和 Flax Engine 的游戏开发实验，包括像素破坏、太空采矿、模块化造舰、交互水面、平面反射和样条工具。
 
+## 切换主题
+
+导航栏的「主题」提供[像素黄昏](https://caynet1997.github.io/?skin=pixel)、[星环远航](https://caynet1997.github.io/?skin=orbit)、[水墨群山](https://caynet1997.github.io/?skin=ink)和[霓虹公路](https://caynet1997.github.io/?skin=neon)。首次访问默认显示像素黄昏。浏览器会记住主题、各主题的明暗模式和首页动画开关。
+
+首页封面右下角可暂停或播放动画。启用系统「减少动态效果」时默认静止。全站样式在 [skins.css](assets/skins.css)，首页的 WebGL 着色器在 [scenes.js](assets/scenes.js)。没有 WebGL 时显示静态封面。新增的三张 `assets/images/scene-*.webp` 均由对应着色器渲染，同时用于主题菜单预览。
+
 ## 写一篇日志
 
 1. 复制 [_src/posts/alpine-loop.md](_src/posts/alpine-loop.md)，在同一目录下给新文件取一个简短的英文名。用小写字母、数字和连字符，文件名会成为文章网址的一部分。

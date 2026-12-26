@@ -10,11 +10,84 @@ function setThemeLabel() {
   themeButton.title = root.dataset.theme === 'light' ? '切换到深色模式' : '切换到浅色模式'
   themeButton.setAttribute('aria-label', themeButton.title)
 }
-setThemeLabel()
 themeButton.onclick = () => {
   root.dataset.theme = root.dataset.theme === 'light' ? 'dark' : 'light'
-  try { localStorage.setItem('devlog-theme', root.dataset.theme) } catch {}
+  appearance.save(appearance.modeKey(),root.dataset.theme)
   setThemeLabel()
+}
+
+const pickerButton = find('#choose-skin')
+const picker = find('#skins')
+const options = all('[data-look]')
+function markSelection() {
+  for (const button of options) {
+    const active = button.dataset.look === root.dataset.skin
+    button.setAttribute('aria-pressed',String(active))
+    if (active) {
+      pickerButton.title = '切换主题，当前为' + button.textContent.trim()
+      pickerButton.setAttribute('aria-label', pickerButton.title)
+    }
+  }
+  setThemeLabel()
+}
+function showPicker(open) {
+  picker.hidden = !open
+  pickerButton.setAttribute('aria-expanded',String(open))
+  if (open) picker.querySelector('[aria-pressed=true]').focus({preventScroll:true})
+}
+function closePicker() {
+  showPicker(false)
+  pickerButton.focus({preventScroll:true})
+}
+markSelection()
+pickerButton.onclick = () => showPicker(picker.hidden)
+for (const button of options) button.onclick = () => {
+  const id = button.dataset.look
+  appearance.select(id)
+  appearance.save('skin',id)
+  const url = new URL(location.href)
+  if (url.searchParams.has('skin') && url.protocol !== 'file:') {
+    url.searchParams.set('skin',id)
+    history.replaceState(null,'',url)
+  }
+  markSelection()
+  closePicker()
+  window.dispatchEvent(new Event('devlog:scene'))
+}
+find('.picker').addEventListener('keydown', e => {
+  if (picker.hidden) return
+  if (e.key === 'Escape') return closePicker()
+  const step = {ArrowLeft:-1,ArrowRight:1,ArrowUp:-2,ArrowDown:2}[e.key]
+  if (!step) return
+  e.preventDefault()
+  const index = options.indexOf(document.activeElement)
+  options[(index+step+options.length)%options.length].focus()
+})
+for (const event of ['focusin','click']) {
+  document.addEventListener(event, e => {
+    if (!picker.hidden && !e.target.closest('.picker')) showPicker(false)
+  })
+}
+
+const motion = find('.motion')
+if (motion) {
+  function motionLabel() {
+    motion.title = root.dataset.motion === 'on' ? '暂停背景动画' : '播放背景动画'
+    motion.setAttribute('aria-label',motion.title)
+  }
+  motionLabel()
+  motion.hidden = false
+  motion.onclick = () => {
+    root.dataset.motion = root.dataset.motion === 'on' ? 'off' : 'on'
+    appearance.save('motion',root.dataset.motion)
+    motionLabel()
+    window.dispatchEvent(new Event('devlog:scene'))
+  }
+  appearance.reduce.addEventListener?.('change', e => {
+    root.dataset.motion = e.matches ? 'off' : 'on'
+    motionLabel()
+    window.dispatchEvent(new Event('devlog:scene'))
+  })
 }
 
 const menuButton = find('.menu-btn')
@@ -123,7 +196,8 @@ for (const series of all('.shots, .timings')) {
 
 const viewer = find('#viewer')
 const links = all('[data-view]')
-const activePhotos = () => links.filter(link => !link.closest('[data-category][hidden]'))
+const activePhotos = () => links.filter(link => !link.closest('[data-category][hidden]') &&
+  (root.dataset.skin === 'pixel' || !link.classList.contains('expand-cover')))
 const largeImage = viewer.querySelector('img')
 let currentPhoto
 function view(link) {

@@ -1,0 +1,240 @@
+/* Theme chooser. The same preview doubles as the WebGL fallback. */
+[data-look=pixel] { --scene:url(images/cover.webp) }
+[data-skin=orbit],[data-look=orbit] { --scene:url(images/scene-orbit.webp) }
+[data-skin=ink],[data-look=ink] { --scene:url(images/scene-ink.webp) }
+[data-skin=neon],[data-look=neon] { --scene:url(images/scene-neon.webp) }
+.site-head { --gutter: max(5%,(100% - var(--max))/2) }
+#choose-skin {
+  display:flex; align-items:center; justify-content:center; gap:7px; height:35px;
+  color:var(--accent); font-size:14px; font-weight:600; padding:0 12px;
+  background:color-mix(in srgb,var(--accent) 7%,var(--bar));
+  border:1px solid color-mix(in srgb,var(--accent) 32%,var(--border)); border-radius:8px
+}
+#choose-skin .palette { width:19px; height:19px }
+#choose-skin .palette path { stroke-width:2.1 }
+#choose-skin:is(:hover,[aria-expanded=true]) { border-color:var(--accent) }
+#skins {
+  position:absolute; top:calc(100% - 5px); right:var(--gutter); z-index:2;
+  width:min(382px,90%); padding:14px; max-height:calc(100dvh - 80px); overflow-y:auto;
+  background:var(--bar); border:1px solid var(--border); border-radius:15px;
+  box-shadow:0 16px 48px #02061452; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px
+}
+[data-look] {
+  background:var(--card); border-radius:9px; overflow:hidden;
+  border:1px solid var(--border); font-weight:600; font-size:14px
+}
+[data-look]:hover { border-color:var(--accent); transform:translateY(-1px) }
+[data-look][aria-pressed=true] { color:var(--accent); border-color:var(--accent); box-shadow:0 0 0 1px var(--accent) }
+[data-look] .sample { display:block; aspect-ratio:2.05; background:var(--scene) 100% 50%/cover }
+[data-look] span:last-child { display:flex; align-items:center; justify-content:space-between; padding:7px 11px }
+[data-look] .check { visibility:hidden; stroke-width:2.6 }
+[data-look][aria-pressed=true] .check { visibility:visible }
+
+/* Keep the hero artwork and its controls independent from reading mode. */
+.hero:before,#sky { position:absolute; inset:0; width:100%; height:100%; z-index:-2; pointer-events:none }
+#sky { visibility:hidden }
+.motion {
+  position:absolute; bottom:23px; right:46px; height:35px; width:35px;
+  background:#09112492; color:white; border:1px solid #ffffff52; font-size:14px
+}
+.motion:hover { background:#101b32; color:white }
+.motion .pause { stroke-width:4 }
+.motion .play { fill:currentColor; stroke:none }
+[data-graphics=static] .motion,[data-motion=on] .play,[data-motion=off] .pause,
+.scene-caption,.scene-caption span,.brand .planet { display:none }
+:where(html:not([data-skin=pixel])) {
+  .hero { background:var(--horizon); border-color:var(--line) }
+  .hero:before { content:""; background:var(--scene) 74% 50%/cover no-repeat; z-index:-3 }
+  .hero:after { background:linear-gradient(90deg,var(--horizon),var(--veil) 36%,transparent 62%) }
+  .motion { right:0 }
+  .expand-cover,.scenery,.lives,.lettering,.pixel { display:none }
+  .brand,.section-head h2,.page-head h1 { gap:10px }
+  .brand .sr,.hero .sr {
+    position:static; clip-path:none; width:auto; height:auto; overflow:visible; display:block
+  }
+  .hero h1 { width:fit-content; line-height:1.12; margin:14px 0; filter:none }
+  .scene-caption {
+    display:flex; align-items:center; gap:13px; font:600 13px/1.45 var(--mono);
+    text-transform:uppercase; letter-spacing:.22em
+  }
+  .scene-caption:before,.brand:before,.section-head h2:before,.page-head h1:before {
+    content:""; display:block; flex-shrink:0; background:var(--accent)
+  }
+  .btn.primary:hover { background:var(--button); filter:brightness(1.09) }
+  .hero :focus-visible { outline-color:var(--button) }
+}
+
+/* Orbit — luminous blue glass and fine orbital lines. */
+[data-skin=orbit] {
+  --bg:#080f1e; --bar:#0a1223; --card:#101e34; --border:#2b3d58; --line:#20314a;
+  --text:#eff6ff; --sub:#b7c7e0; --muted:#94accb; --accent:#86dcff; --button:#a2e4ff;
+  --purple:#c8baff; --gold:#ffce88; --horizon:#050d21; --veil:#071129b8;
+  &[data-theme=light] {
+    --bg:#edf4fb; --bar:#fbfdff; --card:#ffffff; --border:#c1d3e7; --line:#c9d9eb;
+    --text:#0c2240; --sub:#314e6e; --muted:#465f7e; --accent:#006592; --gold:#925108; --purple:#584bbe
+  }
+  .brand { text-transform:uppercase; font:700 18px/1.2 "Segoe UI",Arial,sans-serif; letter-spacing:.13em }
+  .brand .planet { display:block; color:var(--accent); width:36px; height:36px; stroke-width:1.35 }
+  .brand:before { display:none }
+  .scene-caption { color:#a2e4ff }
+  .orbit-label { display:block }
+  .scene-caption:before { height:1px; width:44px; background:#a2e4ff }
+  .hero h1 { font:500 clamp(35px,5vw,78px)/1.12 "Segoe UI",Arial,sans-serif; letter-spacing:-.057em }
+  .hero p { color:#d3e5ff }
+  .glass { background:#101c3499; border-color:#bfebff82 }
+  .glass:hover { background:#172949 }
+  :is(.btn,#choose-skin,.filters button,.icon-btn,.tag) { border-radius:99px }
+  .tag { padding-inline:12px }
+  .section-head h2:before,.page-head h1:before {
+    width:.66em; height:.66em; border-radius:50%; box-shadow:inset 0 0 0 .2em var(--bg),0 0 0 1px var(--accent);
+    margin:0 .1em
+  }
+  .repo-card,.projects section,.timings {
+    background:linear-gradient(119deg,color-mix(in srgb,var(--accent) 6%,var(--card)),var(--card) 74%);
+    border-radius:20px
+  }
+  .projects .repo-card { background:none }
+  .meta time { font-family:var(--mono) }
+  .thumb,.photo-frame { border:1px solid var(--border); border-radius:18px }
+  .repo-heading h3 { font-weight:600 }
+}
+
+/* Ink — paper, a vermilion seal, and ruled editorial columns. */
+[data-skin=ink] {
+  --bg:#171f1e; --bar:#192321; --card:#1e2a28; --border:#41514c; --line:#394742;
+  --text:#f4ecdb; --sub:#d4cdbf; --muted:#b9b4a7; --accent:#ff9474; --purple:#d8bced;
+  --gold:#efc180; --sky:#96caca; --button:#f5b69f; --horizon:#f7efda; --veil:#f7efdacc;
+  --serif:Georgia,"Songti SC",STSong,"Noto Serif CJK SC",SimSun,serif;
+  &[data-theme=light] {
+    --bg:#f9f5eb; --bar:#fcf8ef; --card:#fffdf7; --border:#cfc9b7; --line:#dcd6c6;
+    --text:#202e2e; --sub:#43524f; --muted:#64675c; --accent:#a93722; --purple:#70506d;
+    --gold:#8a531c; --sky:#226158
+  }
+  body { font-family:var(--serif) }
+  .brand { font:bold italic 26px/1.2 Georgia,serif; letter-spacing:-.04em }
+  .brand:before {
+    width:1.03em; height:1.03em; background:#b53322; transform:rotate(-6deg);
+    border:2px solid #b53322; box-shadow:inset 0 0 0 1px #fff4df; border-radius:20% 11% 19% 9%;
+    content:"山"; color:#fff4df; font:normal 700 20px/1 var(--serif); padding:3px; text-align:center
+  }
+  .toolbar nav a,.btn,.filters button { font-weight:600 }
+  .hero:after { background:linear-gradient(90deg,#f7efdaba,transparent 57%) }
+  .scene-caption { font:600 15px/1.55 var(--serif); letter-spacing:.32em; color:#ac3622 }
+  .ink-label { display:block }
+  .scene-caption:before { width:35px; height:1px; background:#ac3622 }
+  .hero h1 { color:#152d2b; font:italic 500 clamp(37px,5.15vw,82px)/1.16 Georgia,"Times New Roman",serif; letter-spacing:-.047em }
+  .hero p { text-shadow:none; color:#243936; font-weight:500 }
+  .btn,.icon-btn,.projects section,.repo-card,.filters button,.tag,.timings,.article img,.thumb,.photo-frame,#choose-skin { border-radius:2px }
+  .btn.primary,.btn.primary:hover { background:#ac3722; color:#fff9ec }
+  .glass { background:#f7f0de9c; border-color:#394a44a3; color:#26332d }
+  .glass:hover { background:#fff9ed; border-color:#26332d }
+  .hero :focus-visible { outline-color:#992d1b }
+  .motion { color:#fffdf0; background:#122e2cc4 }
+  .motion:hover { background:#102722 }
+  .home .section-head,.page-head { border-bottom:1px solid var(--border); padding-bottom:13px }
+  .section-head h2,.page-head h1 { letter-spacing:.13em }
+  .section-head h2:before,.page-head h1:before { width:.5em; height:.5em; border-radius:50% }
+  .repo-list { gap:0 }
+  .repo-list .repo-card { background:transparent; border:none; padding:0 0 22px }
+  .repo-list .repo-card + .repo-card { border-top:1px solid var(--line); padding-top:22px }
+  .tag { background:transparent; border:1px solid currentColor; line-height:1.3 }
+  .summary h3,.article h1,.prose h2 { font-weight:650 }
+  .summary p,.prose,.repo-card p { font-family:var(--serif); letter-spacing:.015em }
+  .repo-meta { font-family:var(--serif) }
+}
+
+/* Neon — chrome lettering, racing stripes and chamfered panels. */
+[data-skin=neon] {
+  --bg:#110820; --bar:#130a23; --card:#201035; --border:#49235e; --line:#392047;
+  --text:#fff3ff; --sub:#d6bfdf; --muted:#bb9ecf; --accent:#ff74d7; --gold:#ffbf69;
+  --purple:#c8a1ff; --sky:#77e9ff; --button:#5ff3ff; --horizon:#10051f; --veil:#150528c9;
+  &[data-theme=light] {
+    --bg:#faf4ff; --bar:#fffaff; --card:#fff; --line:#e8d6ef; --border:#dcc2e8;
+    --text:#2c0d41; --sub:#533565; --muted:#724b82; --accent:#b50070; --purple:#733cb0;
+    --sky:#006d7f; --gold:#99460b
+  }
+  .brand { font:italic 1000 22px/1.25 Arial,sans-serif; text-transform:uppercase; letter-spacing:-.045em }
+  .brand:before,.section-head h2:before,.page-head h1:before,.scene-caption:before {
+    width:5px; height:.87em; transform:skew(-21deg); margin:0 19px 0 4px;
+    box-shadow:8px 0 var(--purple),16px 0 var(--sky)
+  }
+  .hero:after { background:linear-gradient(90deg,var(--horizon) 1%,var(--veil) 38%,transparent 64%) }
+  .scene-caption { color:#7efaff; letter-spacing:.34em; font:italic 800 14px/1.4 Arial,sans-serif }
+  .scene-caption:before { background:#ff5ebf; box-shadow:8px 0 #cc6bff,16px 0 #7efaff }
+  .neon-label { display:block }
+  .hero h1 {
+    font:italic 1000 clamp(31px,4.6vw,72px)/1.18 "Arial Black",Arial,sans-serif;
+    letter-spacing:-.06em; text-transform:uppercase; transform:skew(-4deg);
+    filter:drop-shadow(2px 3px 0 #820978) drop-shadow(0 0 16px #fb109256)
+  }
+  .hero h1 .sr {
+    padding-right:.12em; background:linear-gradient(#79faff 13%,#fff 49%,#ffc8fa 50%,#ff50bb 85%);
+    background-clip:text; color:transparent
+  }
+  .hero p { color:#fff0ff }
+  .hero { border-bottom:2px solid #ff36aa; box-shadow:0 0 20px #fa33ff44 }
+  .btn,.icon-btn,.filters button,.tag,#choose-skin,.repo-card,.projects section,.photo-frame,.thumb,.article img { border-radius:3px }
+  .hero .btn { clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px) }
+  .glass { background:#3f0c4dcf; border-color:#ff82df }
+  .glass:hover { background:#7e1567 }
+  .section-head h2,.page-head h1,.repo-heading h3,.summary h3 { font-style:italic; font-weight:800 }
+  .repo-list .repo-card,.projects section { border-left:3px solid var(--accent) }
+  .repo-list .repo-card:nth-child(even),.projects section:nth-child(even) { border-left-color:var(--sky) }
+  .tag,.meta time { font-family:var(--mono) }
+  .toolbar nav a[aria-current]:after { background:linear-gradient(90deg,var(--accent),var(--sky)) }
+  .post-item a:hover .thumb,.photo-frame:hover { box-shadow:3px 3px var(--accent),-3px -3px var(--sky) }
+}
+
+@media (max-width:1040px) {
+  .tools { gap:3px }
+  #choose-skin { padding-inline:9px }
+}
+@media (min-width:761px) and (max-width:840px) {
+  .toolbar nav { gap:16px }
+  .tools .divider { margin-inline:2px }
+}
+@media (max-width:760px) {
+  .motion { bottom:15px }
+  [data-skin=orbit] .hero h1 { font-size:5.3vw }
+  [data-skin=ink] .hero h1 { font-size:5.65vw }
+  [data-skin=neon] .hero h1 { font-size:4.72vw }
+}
+@media (max-width:610px) {
+  .motion { bottom:13px; width:32px; height:32px; right:42px }
+  html:not([data-skin=pixel]) {
+    .hero { height:clamp(456px,110vw,538px) }
+    .hero:before,#sky { top:auto; bottom:0; height:59% }
+    .hero:before { background-position:100% 50% }
+    .hero:after { background:linear-gradient(180deg,var(--horizon) 41%,transparent 55%) }
+    .hero h1 { margin:10px 0 9px; font-size:min(10.35vw,54px) }
+    .scene-caption { font-size:12px }
+    .hero-copy { padding-top:28px }
+  }
+  html[data-skin=neon] .hero h1 { font-size:min(9.2vw,50px) }
+  [data-skin=orbit] .brand { font-size:16px; letter-spacing:.09em; gap:6px }
+  [data-skin=orbit] .brand .planet { width:31px }
+  [data-skin=ink] .brand { font-size:23px }
+  [data-skin=neon] .brand { font-size:19px }
+  [data-skin=ink] .hero p { text-wrap:balance }
+  html:not([data-skin=pixel]) .motion { right:0 }
+}
+@media (max-width:530px) {
+  /* Recenter the desktop still at the same point as the compact shader. */
+  html:not([data-skin=pixel]) .hero { overflow:clip }
+  html:not([data-skin=pixel]) .hero:before {
+    width:auto; aspect-ratio:160/51; left:53%; right:auto; transform:translateX(-74%)
+  }
+}
+@media (max-width:407px) {
+  .tools { gap:1px }
+  #choose-skin { gap:4px; padding:0 6px; font-size:13px }
+  #skins { gap:9px; padding:12px }
+}
+@media (max-width:350px) {
+  .toolbar .brand { gap:5px }
+  .tools { gap:0 }
+  .tools .icon-btn { width:35px }
+}
+@media (forced-colors:active) {
+  [data-skin=neon] .hero h1 .sr { color:CanvasText }
+}
