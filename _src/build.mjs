@@ -1,0 +1,249 @@
+// Run from the repository root with Node.js 20+. No package installation.
+import { readFileSync, readdirSync, mkdirSync, writeFileSync, existsSync } from 'node:fs'
+import { site, github, name, intro, repositories, images, cover } from './content.mjs'
+import { icon, sprite, lettering } from './art.mjs'
+
+const write = (file, value) => writeFileSync(file, value.trim().replace(/[ \t]+$/gm, '') + '\n')
+const esc = value => value.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+const repoById = id => repositories.find(r => r.id === id)
+const imgById = id => images.find(i => i.id === id)
+const asset = id => 'assets/images/' + id + '.webp'
+const url = r => github + '/' + r.id
+const allRepos = github + '?tab=repositories'
+const githubLink = (href, body, cls = '') => `<a class="${cls}" href="${href}" target="_blank" rel="noopener noreferrer">${body}</a>`
+const postPath = p => 'posts/' + p.slug + '.html'
+const photoPath = i => 'gallery.html#' + i.id
+const categories = {'图形渲染':'mint','工具开发':'violet','程序化建模':'amber'}
+const posts = readdirSync('_src/posts').filter(file => file.endsWith('.md')).map(file => {
+  const [metadata, ...blocks] = readFileSync('_src/posts/' + file, 'utf8').trim().split(/\r?\n\s*\r?\n/)
+  const post = {slug:file.slice(0,-3), blocks}
+  for (const line of metadata.split(/\r?\n/)) {
+    const split = line.indexOf(':')
+    post[line.slice(0, split)] = line.slice(split+1).trim()
+  }
+  if (!/^[a-z0-9-]+$/.test(post.slug) || !post.title || !post.summary || !post.category || !imgById(post.image) ||
+      !/^\d{4}-\d\d-\d\d$/.test(post.date) || !blocks.length) throw Error('Check post: '+file)
+  post.repo = repoById(imgById(post.image).repo)
+  post.mins = Math.max(1, Math.ceil(blocks.join('').length / 360))
+  return post
+}).sort((a,b)=> b.date.localeCompare(a.date) || images.findIndex(i=>i.id===a.image) - images.findIndex(i=>i.id===b.image))
+
+for (const img of [cover,...images]) if (!existsSync(asset(img.id))) throw Error('Missing image '+ img.id)
+const menu = {'index.html':'首页','blog.html':'开发日志','gallery.html':'画廊','repositories.html':'仓库','about.html':'关于我'}
+const searchIndex = [
+  ...posts.map(p=>['日志',p.title,postPath(p),[p.category,p.repo.title,p.summary,...p.blocks].join(' ')]),
+  ...repositories.map(r=>['仓库',r.title,url(r),[r.id,...r.topics,r.description,'C#'].join(' ')]),
+  ...images.map(i=>['图片',i.title,photoPath(i),i.alt+' '+repoById(i.repo).title])
+]
+
+const pages = []
+function page(file, content, {title='', summary=intro, image='cover', current=file} = {}) {
+  const base = file.includes('/') ? '../' : ''
+  const pageTitle = title ? title+' · '+name : name+' · 游戏开发日志'
+  const link = site + '/' + (file === 'index.html' ? '' : file)
+  pages.push(link)
+  const nav = Object.entries(menu).map(([path,label]) =>
+    `<a href="${base+path}"${path===current?' aria-current="page"':''}>${label}</a>`).join('\n')
+  write(file, `<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${esc(pageTitle)}</title>
+<meta name="description" content="${esc(summary)}">
+<link rel="canonical" href="${link}">
+<meta property="og:title" content="${esc(pageTitle)}">
+<meta property="og:type" content="${file.startsWith('posts/')?'article':'website'}">
+<meta property="og:description" content="${esc(summary)}">
+<meta property="og:image" content="${site}/${asset(image)}">
+<meta property="og:url" content="${link}">
+<link rel="icon" href="${base}assets/pad.svg" type="image/svg+xml">
+<link rel="alternate" type="application/rss+xml" title="${name}" href="${base}feed.xml">
+<script>try{if(localStorage.getItem('devlog-theme')==='light')document.documentElement.dataset.theme='light'}catch{}</script>
+<link rel="stylesheet" href="${base}assets/site.css">
+<script defer src="${base}assets/site.js"></script>
+</head>
+<body id="top" data-base="${base}">
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-head">
+  <div class="wrap toolbar">
+    <a class="brand" href="${base}index.html" aria-label="Caynet 首页">${sprite('pad')}${lettering('Caynet')}</a>
+    <nav aria-label="网站导航" id="nav">${nav}</nav>
+    <div class="tools">
+      <button type="button" class="icon-btn" data-search aria-label="搜索" title="搜索 (/)">${icon('search')}</button>
+      <button type="button" class="icon-btn" data-theme-button aria-label="切换到浅色模式">${icon('sun')}${icon('moon')}</button>
+      <span class="divider"></span>
+      ${githubLink(github, icon('github')+'<span class="sr">GitHub 个人主页</span>', 'icon-btn profile')}
+      <button type="button" class="icon-btn menu-btn" aria-controls="nav" aria-expanded="false" aria-label="导航菜单">${icon('menu')}${icon('close')}</button>
+    </div>
+  </div>
+</header>
+<main id="main">
+${content}
+</main>
+<footer><div class="wrap">
+  <span>© 2026 Caynet</span>
+  <div>${githubLink(github,icon('github')+' GitHub')}<a href="${base}feed.xml">${icon('rss')} RSS</a><a class="icon-btn" aria-label="回到顶部" href="#top">${icon('up')}</a></div>
+</div></footer>
+<dialog id="search" aria-label="站内搜索">
+  <div class="query">${icon('search')}<input id="query" aria-label="搜索关键词" type="search" autocomplete="off" placeholder="搜索日志、图片和仓库…" autofocus><button type="button" class="icon-btn" data-close aria-label="关闭搜索">${icon('close')}</button></div>
+  <p id="match-count" role="status"></p>
+  <div id="results"></div>
+</dialog>
+<dialog id="viewer" aria-label="查看大图">
+  <div class="view-stage">
+    <img alt="">
+    <button class="icon-btn" data-close aria-label="关闭大图">${icon('close')}</button>
+    <button class="icon-btn" data-step="-1" aria-label="上一张">${icon('left')}</button>
+    <button class="icon-btn" data-step="1" aria-label="下一张">${icon('right')}</button>
+  </div>
+  <div class="view-meta" aria-live="polite"><div><span></span><strong></strong></div><a target="_blank" rel="noopener noreferrer">查看仓库 ${icon('outside')}</a></div>
+</dialog>
+<script type="application/json" id="search-index">${JSON.stringify(searchIndex).replaceAll('<','\\u003c')}</script>
+</body>
+</html>`)
+}
+
+const heading = (type,title,href,label) => `<div class="section-head">
+  <h2>${sprite(type)}${title}</h2><a class="more" href="${href}">${label} ${icon('right')}</a>
+</div>`
+
+function meta(p) {
+  return `<div class="meta"><span class="tag ${categories[p.category]||'mint'}">${esc(p.category)}</span>
+  <time datetime="${p.date}">${p.date.replaceAll('-','.')}</time><span class="duration">${icon('clock')}${p.mins} 分钟</span></div>`
+}
+
+function logEntry(p,index) {
+  return `<article class="post-item" data-category="${esc(p.category)}">
+    <a href="${postPath(p)}">
+      <div class="thumb"><img src="${asset(p.image)}" alt="${imgById(p.image).alt}" ${index?'loading="lazy"':''}></div>
+      <div class="summary">${meta(p)}<h3>${esc(p.title)}</h3><p>${esc(p.summary)}</p></div>
+    </a>
+  </article>`
+}
+function repoCard(r) {
+  return githubLink(url(r),`
+    <div class="repo-heading">${sprite(r.icon)}<h3>${r.title}</h3>${icon('outside')}</div>
+    <p>${r.description}</p>
+    <div class="repo-meta"><span class="lang">C#</span>
+      <span aria-label="星标">${icon('star')}<span data-stat="stargazers_count">${r.stars}</span></span>
+      <span aria-label="派生">${icon('fork')}<span data-stat="forks_count">${r.forks}</span></span>
+    </div>`,'repo-card')
+}
+
+function viewerLink(img,base,html,cls) {
+  const repo = img.repo ? url(repoById(img.repo)) : ''
+  return `<a class="${cls}" data-view="${img.id}" data-title="${img.title}" data-repo="${repo}" data-alt="${img.alt}" href="${base+asset(img.id)}" aria-label="放大查看${img.title}">${html}</a>`
+}
+function photo(img) {
+  return `<figure class="photo-item" data-category="${img.repo}">
+    ${viewerLink(img,'',`<img loading="lazy" src="${asset(img.id)}" alt="${img.alt}"><span>${icon('expand')}</span>`,'photo-frame')}
+    <figcaption><h3>${img.title}</h3>${githubLink(url(repoById(img.repo)), repoById(img.repo).title+' '+icon('outside'))}</figcaption>
+  </figure>`
+}
+const filters = items => `<div class="filters" role="group" aria-label="筛选内容">
+  <button data-filter="" aria-pressed="true">全部</button>
+  ${items.map(([id,label])=>`<button data-filter="${esc(id)}" aria-pressed="false">${esc(label)}</button>`).join('')}
+</div>`
+const titleBlock = (art,title,more='') => `<div class="page-head"><h1>${sprite(art)}${title}</h1>${more}</div>`
+
+write('assets/pad.svg', sprite('pad'))
+page('index.html',`<section class="hero">
+  <img class="scenery" src="${asset('cover')}" alt="${cover.alt}" width="2172" height="724" fetchpriority="high">
+  <div class="wrap">
+    <div class="hero-copy">
+      <div class="lives">${sprite('heart').repeat(3)}</div>
+      <h1>${lettering(name,true)}</h1>
+      <p>${intro}</p>
+      <div class="actions">
+        <a class="btn primary" href="blog.html">${icon('book')}阅读日志</a>
+        <a class="btn glass" href="gallery.html">${icon('photo')}浏览画廊</a>
+      </div>
+    </div>
+    ${viewerLink(cover,'',icon('expand'),'expand-cover icon-btn')}
+  </div>
+</section>
+<div class="wrap home">
+  <div class="columns">
+    <section>${heading('log','最新日志','blog.html','全部日志')}
+      <div class="post-list">${posts.slice(0,3).map(logEntry).join('')}</div>
+    </section>
+    <section>${heading('chest','精选仓库','repositories.html','全部仓库')}
+      <div class="repo-list">${repositories.slice(0,3).map(repoCard).join('')}</div>
+    </section>
+  </div>
+  <section class="showcase">${heading('photo','作品画廊','gallery.html','全部图片')}
+    <div class="photos">${[images[3],images[6],images[2]].map(photo).join('')}</div>
+  </section>
+</div>`)
+
+page('blog.html',`<div class="wrap inside archive">
+  ${titleBlock('log','开发日志','<a class="more" href="feed.xml">'+icon('rss')+' 订阅 RSS</a>')}
+  ${filters([...new Set(posts.map(p=>p.category))].map(c=>[c,c]))}
+  <div class="post-list">${posts.map(logEntry).join('')}</div>
+</div>`,{title:'开发日志'})
+
+page('repositories.html', `<div class="wrap inside">
+  ${titleBlock('chest','代码仓库',githubLink(allRepos,'GitHub 上的全部仓库 '+icon('outside'),'more'))}
+  <div class="projects">${repositories.map(r=>`<section>${repoCard(r)}
+    <div class="related"><code>${r.id}</code>
+    ${posts.filter(p=>p.repo===r).map(p=>`<a href="${postPath(p)}">${icon('book')}${esc(p.title)}</a>`).join('')}
+    </div></section>`).join('')}</div>
+</div>`,{title:'代码仓库'})
+
+page('gallery.html',`<div class="wrap inside">
+  ${titleBlock('photo','作品画廊')}
+  ${filters(repositories.filter(r=>images.some(i=>i.repo===r.id)).map(r=>[r.id,r.title]))}
+  <div class="photos">${images.map(photo).join('')}</div>
+</div>`,{title:'作品画廊',image:'loop'})
+
+page('about.html',`<article class="wrap inside article">
+  <div class="about-art">${viewerLink(cover,'',`<img src="${asset('cover')}" alt="${cover.alt}">`,'')}</div>
+  <h1>你好，我是 Caynet</h1>
+  <div class="prose">
+    <p>我用 Flax Engine、C# 和 HLSL 做游戏开发实验。这里放了运行中的画面、实现思路，以及能直接打开的工程源码。</p>
+    <p>如果你从首页的灯塔找到这里，可以先看看 <a href="posts/planar-reflection.html">MirrorBay 的平面反射</a>。如果你更好奇桥上的列车，那就从 <a href="posts/alpine-loop.html">Alpine Loop 的环岛铁路</a> 开始。</p>
+    <p>想聊实现细节或反馈问题，欢迎到<a href="repositories.html">对应的项目仓库</a>提 Issue。也可以通过 RSS 订阅开发日志。</p>
+  </div>
+  <div class="actions">${githubLink(github,icon('github')+' @Caynet1997','btn primary')}<a class="btn" href="feed.xml">${icon('rss')}订阅 RSS</a></div>
+</article>`,{title:'关于我'})
+
+function renderBlock(block) {
+  const match = block.match(/^!\[([a-z0-9-]+)\]$/)
+  if (match) {
+    const img = imgById(match[1])
+    return `<figure>${viewerLink(img,'../',`<img src="../${asset(img.id)}" alt="${img.alt}">`,'')}<figcaption>${img.title}</figcaption></figure>`
+  }
+  const heading = block.startsWith('## ')
+  const tag = heading ? 'h2' : 'p'
+  const html = esc(heading ? block.slice(3) : block).replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>')
+  return '<'+tag+'>'+html+'</'+tag+'>'
+}
+mkdirSync('posts',{recursive:true})
+for (const p of posts) {
+  const img = imgById(p.image)
+  const source = url(p.repo) + (p.source ? '/blob/main/' + p.source : '')
+  page(postPath(p),`<article class="wrap inside article">
+    <a href="../blog.html" class="more">${icon('left')}开发日志</a>
+    <h1>${esc(p.title)}</h1>${meta(p)}
+    ${viewerLink(img,'../',`<img src="../${asset(p.image)}" alt="${img.alt}">`,'lead')}
+    <div class="prose">${p.blocks.map(renderBlock).join('\n')}</div>
+    <nav class="post-end" aria-label="相关链接">
+    ${githubLink(source,icon('github')+p.repo.title+' · 项目源码 '+icon('outside'))}
+    <a href="../${photoPath(img)}">${icon('photo')}在画廊中查看</a>
+    </nav>
+  </article>`, {title:p.title,summary:p.summary,image:p.image,current:'blog.html'})
+}
+
+write('feed.xml',`<?xml version="1.0" encoding="utf-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel>
+<title>${name}</title><link>${site}/</link><description>${intro}</description><language>zh-CN</language>
+<atom:link href="${site}/feed.xml" rel="self" type="application/rss+xml"/>
+${posts.map(p=>`<item><title>${esc(p.title)}</title><link>${site}/${postPath(p)}</link><guid>${site}/${postPath(p)}</guid>
+<pubDate>${new Date(p.date+'T00:00:00+08:00').toUTCString()}</pubDate><description>${esc(p.summary)}</description></item>`).join('\n')}
+</channel></rss>`)
+write('sitemap.xml',`<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${pages.map(link=>'<url><loc>'+link+'</loc></url>').join('\n')}
+</urlset>`)
+console.log('Built '+pages.length+' pages, '+posts.length+' posts, '+images.length+' images.')

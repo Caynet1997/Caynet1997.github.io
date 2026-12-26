@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel>
+<title>Caynet's Devlog</title><link>https://caynet1997.github.io/</link><description>记录游戏开发、实时渲染与引擎工具的探索。</description><language>zh-CN</language>
+<atom:link href="https://caynet1997.github.io/feed.xml" rel="self" type="application/rss+xml"/>
+<item><title>在 Flax Engine 中实现交互式水面</title><link>https://caynet1997.github.io/posts/cascaded-water.html</link><guid>https://caynet1997.github.io/posts/cascaded-water.html</guid>
+<pubDate>Fri, 25 Dec 2026 16:00:00 GMT</pubDate><description>让波纹留在落水的位置。用三层跟随相机的波场，兼顾浮标旁的细小涟漪和远处的长波。</description></item>
+<item><title>一条样条曲线，生成整座环岛铁路</title><link>https://caynet1997.github.io/posts/alpine-loop.html</link><guid>https://caynet1997.github.io/posts/alpine-loop.html</guid>
+<pubDate>Fri, 25 Dec 2026 16:00:00 GMT</pubDate><description>在 Alpine Loop 里，让桥面、钢轨、枕木和列车共用一条路径。移动一个控制点，看看各层如何一起更新。</description></item>
+<item><title>MirrorBay 的灯塔倒影是怎么画出来的？</title><link>https://caynet1997.github.io/posts/planar-reflection.html</link><guid>https://caynet1997.github.io/posts/planar-reflection.html</guid>
+<pubDate>Fri, 25 Dec 2026 16:00:00 GMT</pubDate><description>从反射相机的原始画面入手，拆解平面反射里的几何裁剪、纹理采样和深度合成。</description></item>
+<item><title>沿样条挤出网格，顶点数怎么算？</title><link>https://caynet1997.github.io/posts/spline-extrusion.html</link><guid>https://caynet1997.github.io/posts/spline-extrusion.html</guid>
+<pubDate>Fri, 12 Jun 2026 16:00:00 GMT</pubDate><description>从 SplineMesh 的一段 C# 脚本出发，算清截面、采样点和端盖分别需要多少顶点与索引。</description></item>
+</channel></rss>

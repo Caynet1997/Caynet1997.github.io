@@ -1,0 +1,6 @@
+_work/
+_site/
+.jekyll-cache/
+.DS_Store
+Thumbs.db
+node_modules/
