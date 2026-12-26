@@ -2,6 +2,8 @@
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel>
 <title>Caynet's Devlog</title><link>https://caynet1997.github.io/</link><description>记录游戏开发、实时渲染与引擎工具的探索。</description><language>zh-CN</language>
 <atom:link href="https://caynet1997.github.io/feed.xml" rel="self" type="application/rss+xml"/>
+<item><title>《星线防线》舰队物理性能迭代日志</title><link>https://caynet1997.github.io/posts/godot-fleet-physics.html</link><guid>https://caynet1997.github.io/posts/godot-fleet-physics.html</guid>
+<pubDate>Fri, 25 Dec 2026 16:00:00 GMT</pubDate><description>把 600 艘战机排成方阵，再让它们对穿。记录两轮优化和三次复测，看看舰队挤成一团时，一步模拟花了多少时间。</description></item>
 <item><title>《ORELIGHT》货舱还剩 2 L 就满了？</title><link>https://caynet1997.github.io/posts/bevy-orelight.html</link><guid>https://caynet1997.github.io/posts/bevy-orelight.html</guid>
 <pubDate>Fri, 25 Dec 2026 16:00:00 GMT</pubDate><description>用 Rust 和 Bevy 做的 2D 太空沙盒已能试玩「矿带巡航」。切断细桥，采够 10 kg 就走，还是多留一会儿，冒险带走整舱矿石？</description></item>
 <item><title>《星线防线》造舰工坊里的拆梁实验</title><link>https://caynet1997.github.io/posts/godot-shipyard.html</link><guid>https://caynet1997.github.io/posts/godot-shipyard.html</guid>

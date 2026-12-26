@@ -108,7 +108,7 @@ if (galleryPage) {
 }
 
 // Keep all frames readable without JavaScript and in the full-size viewer.
-for (const series of all('.shots')) {
+for (const series of all('.shots, .timings')) {
   const controls = series.querySelector('.shot-controls')
   const buttons = [...controls.querySelectorAll('button')]
   const figures = [...series.querySelectorAll('figure')]

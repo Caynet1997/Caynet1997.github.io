@@ -49,14 +49,14 @@ for (const img of images) {
     const post = posts.find(p => p.slug === img.post)
     if (!post?.project) throw Error('Missing project note: '+img.post)
     galleryNotes.set(img.post,post)
-    galleryGroups.set(img.post,post.project)
+    galleryGroups.set(img.post,post.series ? post.project+' · '+post.series : post.project)
   } else {
     galleryGroups.set(img.repo,repoById(img.repo).title)
   }
 }
 const menu = {'index.html':'首页','blog.html':'开发日志','gallery.html':'画廊','repositories.html':'仓库','about.html':'关于我'}
 const searchIndex = [
-  ...posts.map(p=>['日志',p.title,postPath(p),[p.category,p.project || p.repo.title,p.summary,...p.blocks.filter(b=>!b.startsWith('!['))].join(' ')]),
+  ...posts.map(p=>['日志',p.title,postPath(p),[p.category,p.project || p.repo.title,p.series,p.summary,...p.blocks.filter(b=>!b.startsWith('!['))].join(' ')]),
   ...repositories.map(r=>['仓库',r.title,url(r),[r.id,...r.topics,r.description,r.language || 'C#'].join(' ')]),
   ...images.map(i=>['图片',i.title,photoPath(i),[i.alt,galleryGroups.get(i.post || i.repo),galleryNotes.get(i.post)?.category].join(' ')])
 ]
@@ -204,7 +204,7 @@ page('index.html',`<section class="hero">
     </section>
   </div>
   <section class="showcase">${heading('photo','作品画廊','gallery.html','全部图片')}
-    <div class="photos">${['orelight-split','shipyard-frame','bay'].map(imgById).map(photo).join('')}</div>
+    <div class="photos">${['fleet-crossfire','orelight-mine','bay'].map(imgById).map(photo).join('')}</div>
   </section>
 </div>`)
 
@@ -258,7 +258,38 @@ function renderScreenshots(block) {
     <div aria-live="polite">${shots.map(s=>s.html).join('')}</div></div>`
 }
 
+// Render the note's Markdown timing table. Keep all measurements available without JS.
+function renderTimings(block) {
+  const [headers,divider,...rows] = block.split(/\r?\n/).map(line => line.slice(1,-1).split('|').map(s=>s.trim()))
+  if (!['战机','敌舰'].includes(headers[0]) || headers.slice(1).join()!=='优化前,优化后,复测 1,复测 2,复测 3' ||
+      divider?.length!==6 || !rows.length || rows.some(row=>row.length!==6 || row.some(x=>!/^\d+(?:\.\d+)?$/.test(x) || !Number.isFinite(+x) || +x<=0)))
+    throw Error('Invalid P95 timing table')
+  const peak = Math.max(...rows.flatMap(row=>row.slice(1).map(Number)))
+  const name = headers[0]+'数量'
+  const groups = rows.map(([size,before,after]) => {
+    const bars = [before,after].map((v,i)=>`<div class="measure"><span>${headers[i+1]}</span><i aria-hidden="true" style="--width:${(+v/peak*100).toFixed(3)}%"></i><b>${v}</b></div>`).join('')
+    return `<section><h3>${size} 艘${headers[0]}</h3>${bars}</section>`
+  }).join('')
+  const retests = rows.map(([size,,, ...samples])=>{
+    const median = [...samples].sort((a,b)=>+a-+b)[1]
+    return `<tr><th scope="row">${size}</th>${samples.map(v=>`<td>${v}</td>`).join('')}<td>${median}</td></tr>`
+  }).join('')
+  return `<div class="timings">
+    <div class="shot-controls" role="group" aria-label="按${name}切换测试记录" hidden><button type="button">历史对照</button><button type="button">三轮复测</button></div>
+    <div aria-live="polite">
+      <figure><figcaption>历史对照 · 单步 P95（ms）</figcaption>${groups}</figure>
+      <figure><figcaption>当前版本 · 单步 P95（ms）</figcaption>
+        <table aria-label="${name}与三次单步 P95 耗时，单位为毫秒">
+          <thead><tr>${[headers[0],'第 1 轮','第 2 轮','第 3 轮','中位数'].map(h=>`<th scope="col">${h}</th>`).join('')}</tr></thead>
+          <tbody>${retests}</tbody>
+        </table>
+      </figure>
+    </div>
+  </div>`
+}
+
 function renderBlock(block) {
+  if (block.startsWith('| ') && block.includes('| 优化前 | 优化后 |')) return renderTimings(block)
   const match = block.match(/^!\[([a-z0-9-]+)\]$/)
   if (match) {
     const img = imgById(match[1])
@@ -274,11 +305,13 @@ mkdirSync('posts',{recursive:true})
 for (const p of posts) {
   const img = p.hero
   const source = p.repo && url(p.repo) + (p.source ? '/blob/'+(p.repo.branch || 'main')+'/' + p.source : '')
+  const companions = p.project ? posts.filter(a=>a !== p && a.project===p.project) : []
   page(postPath(p),`<article class="wrap inside article">
     <a href="../blog.html" class="more">${icon('left')}开发日志</a>
     <h1>${esc(p.title)}</h1>${meta(p)}
     ${img ? viewerLink(img,'../',`<img src="../${asset(p.image)}" alt="${img.alt}">`,'lead') : ''}
     <div class="prose">${p.blocks.map(renderBlock).join('\n')}</div>
+    ${companions.map(a=>`<a class="more companion" href="../${postPath(a)}">${icon('book')}同项目笔记 · ${esc(a.series || a.title)} ${icon('right')}</a>`).join('')}
     <nav class="post-end" aria-label="相关链接">
     ${p.repo ? githubLink(source,icon('github')+p.repo.title+' · 项目源码 '+icon('outside')) : '<strong>'+esc(p.project)+'</strong>'}
     ${p.repo ? `<a href="../${photoPath(img)}">${icon('photo')}在画廊中查看</a>`

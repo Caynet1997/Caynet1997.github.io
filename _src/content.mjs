@@ -30,6 +30,7 @@ export const repositories = [
 // Each gallery image links to either a public repo or a published note.
 // The image id is the filename in assets/images, without .webp.
 export const images = [
+  { id: 'fleet-crossfire', title: '舰队物理 · 恒星旁的交火', post: 'godot-fleet-physics', alt: '远征交火测试的第 33 步，右侧的爆炸照亮转向中的蓝白舰队' },
   { id: 'orelight-mine', title: '矿带巡航 · 装入 10 kg', post: 'bevy-orelight', alt: '工业舰停在矿体 A 左侧，绿色采矿束击中矿脉，货舱已装入 10 kg' },
   { id: 'shipyard', title: '造舰工坊 · 隼翼护卫舰', post: 'godot-shipyard', alt: '工坊中的隼翼护卫舰，五个模块安装在中央甲板上' },
   { id: 'water', title: '浮标与涟漪', repo: 'MirrorBay', alt: '湖面泛起波纹，灯塔的倒影在浮标旁扭曲' },
@@ -54,7 +55,12 @@ export const images = [
   { id: 'orelight-stats', title: '满舱 · 还剩 2 L', post: 'bevy-orelight', alt: '右下角显示矿石达到 20 kg 上限、占用 4 L，右上角展开了 F3 性能统计' },
   { id: 'orelight-engage', title: '遭遇 · 巡逻舰开火', post: 'bevy-orelight', alt: '巡逻舰从矿体右上方开火，红色激光击中满载的工业舰' },
   { id: 'orelight-escape', title: '脱离 · 带走 20 kg 矿石', post: 'bevy-orelight', alt: '任务完成后工业舰仍在滑行，船体剩下 138 格，货舱中的 20 kg 矿石全部保留' },
-  { id: 'orelight-disabled', title: '失能 · 核心损毁', post: 'bevy-orelight', alt: '另一局停在原地的工业舰失去控制核心，矿体旁只剩下一截船体' }
+  { id: 'orelight-disabled', title: '失能 · 核心损毁', post: 'bevy-orelight', alt: '另一局停在原地的工业舰失去控制核心，矿体旁只剩下一截船体' },
+  { id: 'fleet-grid', title: '600 艘战机 · 起点', post: 'godot-fleet-physics', alt: 'Godot 运动基准回放，战机在星云前排成 30 列、20 行的方阵' },
+  { id: 'fleet-converge', title: '600 艘战机 · 第 45 步', post: 'godot-fleet-physics', alt: '运动基准回放 1.5 秒时，战机从四面向中心汇合，外沿仍能看出行列' },
+  { id: 'fleet-dense', title: '600 艘战机 · 第 120 步', post: 'godot-fleet-physics', alt: '运动基准回放 4 秒时，600 艘战机聚成一个密集的圆团' },
+  { id: 'fleet-ready', title: '远征交火 · 双线布阵', post: 'godot-fleet-physics', alt: '远征交火测试开始时，母舰右侧的 32 艘战舰排成四列，敌人从两侧接近' },
+  { id: 'fleet-break', title: '远征交火 · 第 54 步', post: 'godot-fleet-physics', alt: '远征交火测试的第 54 步，右侧编队散开，左侧防线仍在交火' }
 ]
 
 export const cover = { id: 'cover', title: '黄昏列车', alt: '像素插画，一只系着青色围巾的黑猫在湖边看列车驶向夕阳' }

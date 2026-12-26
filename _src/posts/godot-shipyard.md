@@ -2,6 +2,7 @@ title: 《星线防线》造舰工坊里的拆梁实验
 date: 2026-12-26
 category: Godot
 project: 星线防线
+series: 造舰工坊
 image: shipyard
 thumbnail: closeup
 alt: 《星线防线》造舰工坊中的「隼翼」护卫舰，舰首朝右，五个模块装在中央甲板上
