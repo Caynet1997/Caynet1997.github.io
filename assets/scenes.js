@@ -227,7 +227,9 @@ void main(){
       }
     }
   }
-  gl_FragColor=vec4(rgb,sat(a));
+  // Premultiply here so even fully transparent pixels carry no additive light.
+  float opacity=sat(a);
+  gl_FragColor=vec4(rgb*opacity,opacity);
 }
 `,
     orbit: `
@@ -576,7 +578,7 @@ void main(){
   function init() {
     if (!gl) gl=canvas.getContext('webgl',{
       alpha:true, antialias:false, depth:false, stencil:false,
-      premultipliedAlpha:false, powerPreference:'low-power'
+      premultipliedAlpha:true, powerPreference:'low-power'
     })
     if (!gl) return false
     if (!triangle) {
