@@ -30,6 +30,22 @@ export const repositories = [
 // Each gallery image links to either a public repo or a published note.
 // The image id is the filename in assets/images, without .webp.
 export const images = [
+  { id: 'ore-rescue-cut', title: '救援 · 只切一格', post: 'bevy-orelight-physics', alt: '远砧号从左侧发射绿色采矿束，切割橙色货船与上方岩体之间的连接，进度为 45%' },
+  { id: 'ore-hud-fire', title: '飞行 HUD · 主炮命中', post: 'bevy-orelight-hud', alt: '远砧号推进中击中散货残骸，主炮显示 600 瓦，右下角的整舰功率为 961 瓦' },
+  { id: 'ore-shader-ring', title: '着色器 · 四号星的环影', post: 'bevy-orelight-shaders', alt: '四号星的浅金色尘环斜穿紫色云带，前环下方有一道窄影，后环绕到行星背面' },
+  { id: 'ore-rescue-approach', title: '救援 · 贴近求救货船', post: 'bevy-orelight-physics', alt: '抵达旧信号位置，货船仍连着上方岩体，远砧号重 1,914 千克' },
+  { id: 'ore-rescue-free', title: '救援 · 货船脱困', post: 'bevy-orelight-physics', alt: '细颈切断，驾驶舱与货舱保留，远砧号收进 5 千克甲矿后重 1,919 千克' },
+  { id: 'ore-rescue-map', title: '救援 · 旧信号有了回音', post: 'bevy-orelight-physics', alt: '小窗口航图右侧的求救货船已标为已救援，尾港在 2,348 米外' },
+  { id: 'ore-rescue-port', title: '救援 · 带矿返港', post: 'bevy-orelight-physics', alt: '尾港服务站的货舱清单上有 5 千克 X 矿，余额为 500 点' },
+  { id: 'ore-hud-mine', title: '飞行 HUD · 尚未入舱的 5 kg', post: 'bevy-orelight-hud', alt: '一号矿区的绿色采矿束命中首层矿面，进度 60%，货舱与实采均为零' },
+  { id: 'ore-hud-salvo', title: '飞行 HUD · 三炮齐射', post: 'bevy-orelight-hud', alt: '三门炮同时开火，右下角显示武器 1,140 瓦，整舰峰值 1,260 瓦' },
+  { id: 'ore-hud-release', title: '飞行 HUD · 松开扳机', post: 'bevy-orelight-hud', alt: '同一机位停火后，右下角指针回落，整舰只剩舰务用电 120 瓦' },
+  { id: 'ore-hud-check', title: '飞行 HUD · 快速重按对照', post: 'bevy-orelight-hud', alt: '实机画面局部对照，同次点射的读数从 1,260 瓦修正到 720 瓦，下方比较货舱单位与切口反馈' },
+  { id: 'ore-shader-r5', title: '着色器 · 第 5 轮离港', post: 'bevy-orelight-shaders', alt: '两倍镜头下的远砧号与环形泊位，右上和下沿的距离标签部分被仪表挡住' },
+  { id: 'ore-shader-r10', title: '着色器 · 第 10 轮离港', post: 'bevy-orelight-shaders', alt: '同机位离港的第 15 步，两台主推的蓝色反光沿甲板各自衰减' },
+  { id: 'ore-shader-r15', title: '着色器 · 第 15 轮离港', post: 'bevy-orelight-shaders', alt: '调整泊位站臂方向后，白色装甲、蓝紫尾焰和三座炮口从星云背景中显现' },
+  { id: 'ore-shader-ice', title: '着色器 · 冰矿接触光', post: 'bevy-orelight-shaders', alt: '冰矿的裂隙沿晶簇分布，采矿束照亮左缘的切口，准星内显示切割进度' },
+  { id: 'ore-shader-sun', title: '着色器 · 日面与日珥', post: 'bevy-orelight-shaders', alt: '深空里的金色恒星，右侧日珥弯成数道弧线，画面下方露出蓝色行星' },
   { id: 'ore-perf-near', title: '百万格采矿 · 切口近景', post: 'bevy-orelight-performance', alt: '第 4 轮测试的局部视角，工业舰正沿百万格矿体的边缘开采，右上角保留性能面板' },
   { id: 'fleet-crossfire', title: '舰队物理 · 恒星旁的交火', post: 'godot-fleet-physics', alt: '远征交火测试的第 33 步，右侧的爆炸照亮转向中的蓝白舰队' },
   { id: 'orelight-mine', title: '矿带巡航 · 装入 10 kg', post: 'bevy-orelight', alt: '工业舰停在矿体 A 左侧，绿色采矿束击中矿脉，货舱已装入 10 kg' },

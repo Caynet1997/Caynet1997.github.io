@@ -259,7 +259,7 @@ page('index.html',`<section class="hero">
     </section>
   </div>
   <section class="showcase">${heading('photo','作品画廊','gallery.html','全部图片')}
-    <div class="photos">${['ore-perf-near','fleet-crossfire','bay'].map(imgById).map(photo).join('')}</div>
+    <div class="photos">${images.slice(0,3).map(photo).join('')}</div>
   </section>
 </div>`)
 

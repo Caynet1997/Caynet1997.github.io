@@ -2,6 +2,12 @@
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel>
 <title>Caynet's Devlog</title><link>https://caynet1997.github.io/</link><description>记录游戏开发、实时渲染与引擎工具的探索。</description><language>zh-CN</language>
 <atom:link href="https://caynet1997.github.io/feed.xml" rel="self" type="application/rss+xml"/>
+<item><title>《ORELIGHT》物理 · 切掉哪一格，才能救出货船？</title><link>https://caynet1997.github.io/posts/bevy-orelight-physics.html</link><guid>https://caynet1997.github.io/posts/bevy-orelight-physics.html</guid>
+<pubDate>Sun, 27 Dec 2026 16:00:00 GMT</pubDate><description>「星系远航」里，远砧号只切一格就停火。怎么确认货船已脱困，两舱还连着？</description></item>
+<item><title>《ORELIGHT》HUD · 齐射时，功率表为什么会跳？</title><link>https://caynet1997.github.io/posts/bevy-orelight-hud.html</link><guid>https://caynet1997.github.io/posts/bevy-orelight-hud.html</guid>
+<pubDate>Sun, 27 Dec 2026 16:00:00 GMT</pubDate><description>主炮 600 W，整舰 961 W。第四版飞行仪表用 0.1 秒稳住指针。</description></item>
+<item><title>《ORELIGHT》着色器 · 给星环投一道影</title><link>https://caynet1997.github.io/posts/bevy-orelight-shaders.html</link><guid>https://caynet1997.github.io/posts/bevy-orelight-shaders.html</guid>
+<pubDate>Sun, 27 Dec 2026 16:00:00 GMT</pubDate><description>星环曾像一条云带，主推熄火后船尾还泛蓝。看第 5、10、15 轮实拍。</description></item>
 <item><title>《ORELIGHT》百万格采矿性能迭代日志</title><link>https://caynet1997.github.io/posts/bevy-orelight-performance.html</link><guid>https://caynet1997.github.io/posts/bevy-orelight-performance.html</guid>
 <pubDate>Fri, 25 Dec 2026 16:00:00 GMT</pubDate><description>百万格采矿从 3 FPS 提到 69 FPS，画面为什么还会顿？12 轮实测，追到矿体分裂和一枚被打掉的传感器。</description></item>
 <item><title>《星线防线》舰队物理性能迭代日志</title><link>https://caynet1997.github.io/posts/godot-fleet-physics.html</link><guid>https://caynet1997.github.io/posts/godot-fleet-physics.html</guid>
